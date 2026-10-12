@@ -1,9 +1,10 @@
 using UnityEngine;
-using Pathfinding;
+using Pathfinding; // Wajib untuk A* Pathfinding Project
 
+// Mengganti NavMeshAgent menjadi komponen A* Pathfinding
 [RequireComponent(typeof(AIPath))]
 [RequireComponent(typeof(AIDestinationSetter))]
-public class EnemyAI : MonoBehaviour
+public class EnemyAI : MonoBehaviour // Class diubah menjadi EnemyAI agar sesuai dengan nama file
 {
     [Header("Targeting")]
     [SerializeField] private Transform target;
@@ -13,6 +14,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float attackDamage = 10f;
     [SerializeField] private float attackCooldown = 1.5f;
     
+    // Variabel ini sebelumnya hilang, yang menyebabkan error CS0103
     private AIPath aiPath;
     private AIDestinationSetter destinationSetter;
     
@@ -20,6 +22,7 @@ public class EnemyAI : MonoBehaviour
 
     void Start()
     {
+        // Mengambil komponen pergerakan A*
         aiPath = GetComponent<AIPath>();
         destinationSetter = GetComponent<AIDestinationSetter>();
 
@@ -32,6 +35,7 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
+        // Set target agar zombie mengejar player
         if (destinationSetter != null)
         {
             destinationSetter.target = target;
@@ -46,7 +50,7 @@ public class EnemyAI : MonoBehaviour
 
             if (distanceToPlayer <= attackRange)
             {
-                aiPath.canMove = false;
+                aiPath.canMove = false; // Berhenti saat masuk jarak serang
                 if (Time.time >= nextAttackTime)
                 {
                     ExecuteAttack();
@@ -54,7 +58,7 @@ public class EnemyAI : MonoBehaviour
             }
             else
             {
-                aiPath.canMove = true;
+                aiPath.canMove = true; // Kejar lagi jika player menjauh
             }
             
             HandleRotation();
@@ -66,14 +70,17 @@ public class EnemyAI : MonoBehaviour
         nextAttackTime = Time.time + attackCooldown;
         Debug.Log("Zombie menyerang Player!");
 
+        // Berikan damage ke PlayerStats
         PlayerStats playerStats = target.GetComponent<PlayerStats>();
         if (playerStats != null)
         {
+            // playerStats.TakeDamage(attackDamage); // Aktifkan ini jika TakeDamage sudah dibuat di PlayerStats
         }
     }
 
     private void HandleRotation()
     {
+        // Menggunakan arah pergerakan A* (desiredVelocity) untuk memutar sprite 2D
         if (aiPath.desiredVelocity.sqrMagnitude > 0.1f && aiPath.canMove)
         {
             Vector2 direction = aiPath.desiredVelocity.normalized;
