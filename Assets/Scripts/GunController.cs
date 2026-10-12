@@ -71,6 +71,8 @@ public class GunController : MonoBehaviour
         yield return new WaitForSeconds(reloadDuration);
         currentAmmo = magazineCapacity;
         isReloading = false;
+
+        EnemyIdleAI.MakeNoise(transform.position, 7f);
     }
 
 /*
@@ -94,5 +96,7 @@ public class GunController : MonoBehaviour
         Vector2 shootDirection = Quaternion.Euler(0f, 0f, spreadAngle) * firePoint.up;
 
         rb.linearVelocity = shootDirection * bulletSpeed;
+
+        EnemyIdleAI.MakeNoise(transform.position, 14f);
     }
 }

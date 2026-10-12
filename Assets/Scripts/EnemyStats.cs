@@ -25,6 +25,8 @@ public class EnemyStats : MonoBehaviour
 
         if (currentHealth <= 0f)
         {
+            EnemyIdleAI.MakeNoise(transform.position, 10f);
+            
             Destroy(gameObject);
         }
     }
