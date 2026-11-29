@@ -1,19 +1,10 @@
 fileFormatVersion: 2
-guid: 8e4587294cf35a2408e6aaebb2a87ee5
+guid: aaf4e1a4353e3fa44a98846f79f96f91
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2673515129005648379
-    second: Map1A_Walls_0
-  - first:
-      213: -4966577185505248078
-    second: Map1A_Walls_1
-  - first:
-      213: 3227519773386759372
-    second: Map1A_Walls_2
-  - first:
-      213: 6354906829130461544
-    second: Map1A_Walls_3
+      213: 1415661030539294807
+    second: BombObjective!_Floor_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -86,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -107,17 +98,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Map1A_Walls_0
+      name: BombObjective!_Floor_0
       rect:
         serializedVersion: 2
-        x: 210
-        y: 1434
-        width: 3474
-        height: 691
+        x: 882
+        y: 89
+        width: 1161
+        height: 3681
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -126,74 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5065cf1b724c5ead0800000000000000
-      internalID: -2673515129005648379
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Map1A_Walls_1
-      rect:
-        serializedVersion: 2
-        x: 210
-        y: 641
-        width: 271
-        height: 893
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2bc76642d5c231bb0800000000000000
-      internalID: -4966577185505248078
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Map1A_Walls_2
-      rect:
-        serializedVersion: 2
-        x: 688
-        y: 489
-        width: 1576
-        height: 1012
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ccc544e32247acc20800000000000000
-      internalID: 3227519773386759372
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Map1A_Walls_3
-      rect:
-        serializedVersion: 2
-        x: 1692
-        y: 22
-        width: 1992
-        height: 1055
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8617603671a213850800000000000000
-      internalID: 6354906829130461544
+      spriteID: 75878afe43075a310800000000000000
+      internalID: 1415661030539294807
       vertices: []
       indices: 
       edges: []
@@ -212,10 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Map1A_Walls_0: -2673515129005648379
-      Map1A_Walls_1: -4966577185505248078
-      Map1A_Walls_2: 3227519773386759372
-      Map1A_Walls_3: 6354906829130461544
+      BombObjective!_Floor_0: 1415661030539294807
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

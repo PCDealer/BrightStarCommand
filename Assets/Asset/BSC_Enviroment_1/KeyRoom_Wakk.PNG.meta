@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: f49a8d38773709843a7653f284f18524
+guid: d2c0f1f346c22e746819a71bf862035f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5518105482725609354
-    second: DoorY_Side_0
-  - first:
-      213: -2278272920316442035
-    second: DoorY_Side_1
+      213: 2362066441627761281
+    second: KeyRoom_Wakk_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -40,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -80,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -101,17 +98,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: DoorY_Side_0
+      name: KeyRoom_Wakk_0
       rect:
         serializedVersion: 2
-        x: 204
-        y: 1835
-        width: 91
-        height: 49
+        x: 211
+        y: 215
+        width: 1737
+        height: 1966
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -120,30 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6703105bc40cb63b0800000000000000
-      internalID: -5518105482725609354
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: DoorY_Side_1
-      rect:
-        serializedVersion: 2
-        x: 204
-        y: 1505
-        width: 91
-        height: 49
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d4a852b89d2f160e0800000000000000
-      internalID: -2278272920316442035
+      spriteID: 18af715f9eeb7c020800000000000000
+      internalID: 2362066441627761281
       vertices: []
       indices: 
       edges: []
@@ -162,8 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      DoorY_Side_0: -5518105482725609354
-      DoorY_Side_1: -2278272920316442035
+      KeyRoom_Wakk_0: 2362066441627761281
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

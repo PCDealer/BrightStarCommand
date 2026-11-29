@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 32b8aa7ef7eae4b4b8550c4f81dce4ed
+guid: 3de6c09139218f5469901d5fb678ae29
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4952041838596392374
-    second: Map1B_Base_0
+      213: -4167512738091190700
+    second: Checkpoint1_Floor_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -98,17 +98,30 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Map1B_Base_0
+      name: Checkpoint1_Floor_0
       rect:
         serializedVersion: 2
-        x: 359
-        y: 96
-        width: 2649
-        height: 1961
+        x: 159
+        y: 175
+        width: 1942
+        height: 3628
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 6b5096ea0df29b440800000000000000
-      internalID: 4952041838596392374
+      spriteID: 456b821ce350a26c0800000000000000
+      internalID: -4167512738091190700
       vertices: []
       indices: 
       edges: []
@@ -137,7 +150,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Map1B_Base_0: 4952041838596392374
+      Checkpoint1_Floor_0: -4167512738091190700
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
