@@ -97,6 +97,6 @@ public class GunController : MonoBehaviour
 
         rb.linearVelocity = shootDirection * bulletSpeed;
 
-        EnemyIdleAI.MakeNoise(transform.position, 14f);
+        EnemyIdleAI.MakeNoise(transform.position, 15f);
     }
 }
