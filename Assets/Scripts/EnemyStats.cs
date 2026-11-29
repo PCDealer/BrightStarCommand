@@ -23,10 +23,13 @@ public class EnemyStats : MonoBehaviour
 
         currentHealth = Mathf.Max(currentHealth - amount, 0f);
 
+        // TAMBAHKAN BARIS INI: Suara kesakitan kecil (radius 8f) agar teman sebelahnya langsung waspada
+        EnemyIdleAI.MakeNoise(transform.position, 7f);
+
         if (currentHealth <= 0f)
         {
-            EnemyIdleAI.MakeNoise(transform.position, 10f);
-            
+            // Suara kematian keras (radius 15f)
+            EnemyIdleAI.MakeNoise(transform.position, 15f);
             Destroy(gameObject);
         }
     }
