@@ -13,7 +13,11 @@ public class EnemyAI : MonoBehaviour // Class diubah menjadi EnemyAI agar sesuai
     [SerializeField] private float attackRange = 1.5f;
     [SerializeField] private float attackDamage = 10f;
     [SerializeField] private float attackCooldown = 1.5f;
-    
+
+    [Header("Audio")]
+    [SerializeField] private float stepInterval = 0.5f;
+    private float stepTimer;
+
     // Variabel ini sebelumnya hilang, yang menyebabkan error CS0103
     private AIPath aiPath;
     private AIDestinationSetter destinationSetter;
@@ -65,6 +69,18 @@ public class EnemyAI : MonoBehaviour // Class diubah menjadi EnemyAI agar sesuai
         }
     }
 
+    private void HandleFootsteps()
+    {
+        bool isMoving = aiPath.desiredVelocity.sqrMagnitude > 0.1f && aiPath.canMove;
+        if (!isMoving) { stepTimer = 0f; return; }
+
+        stepTimer -= Time.deltaTime;
+        if (stepTimer <= 0f)
+        {
+            AudioSource.PlayClipAtPoint(Resources.Load<AudioClip>("SoundEffect/Enemy/footstep"), transform.position, 0.5f);
+            stepTimer = stepInterval;
+        }
+    }
     private void ExecuteAttack()
     {
         nextAttackTime = Time.time + attackCooldown;

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering.Universal; // ADDED for Light2D
 
 [RequireComponent(typeof(SlideController))]
 public class PlayerController : MonoBehaviour
@@ -15,6 +16,13 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float crouchSpeed = 2f;
     [SerializeField] private float moveDuration = 0.5f;
     [SerializeField] private AnimationCurve movementCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
+    // ADDED: Aim light settings
+    [Header("Aim Light")]
+    [SerializeField] private Light2D aimLight;
+    [SerializeField] private float normalLightScale = 1f;
+    [SerializeField] private float aimLightScale = 1.6f;
+    [SerializeField] private float lightLerpSpeed = 8f;
 
     Rigidbody2D rb;
 
@@ -43,7 +51,9 @@ public class PlayerController : MonoBehaviour
     private float bodyBaseAngle;
     private bool isAiming;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // ADDED: current target scale for the aim light
+    private float targetLightScale;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -82,9 +92,15 @@ public class PlayerController : MonoBehaviour
         sprintAction.canceled += HandleSprint;
         crouchAction.performed += HandleCrouch;
         crouchAction.canceled += HandleCrouch;
+
+        // ADDED: initialize aim light target scale
+        if (aimLight != null)
+        {
+            targetLightScale = normalLightScale;
+            aimLight.transform.localScale = new Vector3(normalLightScale, normalLightScale, aimLight.transform.localScale.z);
+        }
     }
-    
-    // Update is called once per frame
+
     void Update()
     {
         bool aimPressed = aimAction != null && aimAction.IsPressed();
@@ -94,6 +110,12 @@ public class PlayerController : MonoBehaviour
             if (isAiming)
             {
                 isSprinting = false;
+            }
+
+            // ADDED: toggle aim light target on aim state change
+            if (aimLight != null)
+            {
+                targetLightScale = isAiming ? aimLightScale : normalLightScale;
             }
 
             cameraController?.SetAiming(isAiming);
@@ -140,6 +162,14 @@ public class PlayerController : MonoBehaviour
             bodyTransform.localRotation = Quaternion.Euler(0f, 0f, bodyBaseAngle + currentBodyAimAngle);
         }
 
+        // ADDED: smoothly enlarge/shrink the freeform aim light
+        if (aimLight != null)
+        {
+            Vector3 currentScale = aimLight.transform.localScale;
+            float nextScale = Mathf.Lerp(currentScale.x, targetLightScale, lightLerpSpeed * Time.deltaTime);
+            aimLight.transform.localScale = new Vector3(nextScale, nextScale, currentScale.z);
+        }
+
         //Player Movement
         Vector3 targetInput = new Vector3(rawInput.x, rawInput.y, 0f).normalized;
         smoothMovement = Vector3.SmoothDamp(smoothMovement, targetInput, ref smoothInputVelocity, movementDamping);
@@ -155,7 +185,6 @@ public class PlayerController : MonoBehaviour
         playerStats?.SetStaminaConsumptionActive(isSprinting && isMoving);
     }
 
-    // Update the movement state based on input and stamina
     private void UpdateMovementState()
     {
         if (slideController.IsSliding)
@@ -181,7 +210,6 @@ public class PlayerController : MonoBehaviour
         cameraController?.SetMovementState(isCrouching, isSprinting);
     }
 
-    // Set the target move speed and start the transition coroutine
     private void SetTargetMoveSpeed(float targetSpeed)
     {
         if (Mathf.Approximately(targetMoveSpeed, targetSpeed))
@@ -199,9 +227,8 @@ public class PlayerController : MonoBehaviour
         speedTransitionCoroutine = StartCoroutine(TransitionSpeed(targetSpeed));
     }
 
-    // Coroutine to smoothly transition the move speed
     private IEnumerator TransitionSpeed(float targetSpeed)
-        {
+    {
         float startingSpeed = moveSpeed;
         float elapsedTime = 0f;
 
@@ -210,7 +237,7 @@ public class PlayerController : MonoBehaviour
             elapsedTime += Time.deltaTime;
             float curveProgress = movementCurve.Evaluate(elapsedTime / moveDuration);
             moveSpeed = Mathf.Lerp(startingSpeed, targetSpeed, curveProgress);
-            yield return null; 
+            yield return null;
         }
 
         moveSpeed = targetSpeed;
@@ -246,6 +273,7 @@ public class PlayerController : MonoBehaviour
             crouchAction.canceled -= HandleCrouch;
         }
     }
+
     public void OnMove(InputValue value)
     {
         rawInput = value.Get<Vector2>();
@@ -329,7 +357,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnFire(InputValue value)
     {
-        
+
     }
 
     public void OnAim(InputValue value)
