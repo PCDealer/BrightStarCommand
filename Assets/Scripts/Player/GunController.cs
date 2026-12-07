@@ -8,7 +8,7 @@ public class GunController : MonoBehaviour
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform recoilTransform; // Masukkan Gun Pivot di sini
-    [SerializeField] private Animator handsAnimator;    // Masukkan Animator Hands Sprite di sini
+    [SerializeField] private Animator handsAnimator;    // Masukkan Animator Gun Body di sini
 
     [Header("Weapon Stats")]
     [SerializeField] private float bulletSpeed = 15f;
@@ -23,6 +23,14 @@ public class GunController : MonoBehaviour
     [SerializeField] private float maxRecoilDistance = 0.25f;
     [SerializeField] private float recoilRecoverySpeed = 14f;
 
+    [Header("Wall Obstruction (Anti-Tembus Dinding)")]
+    [SerializeField] private LayerMask wallLayer;
+    [SerializeField] private float wallCheckDistance = 0.85f; // Jarak dari bahu ke ujung laras senjata
+    [SerializeField] private float wallCheckRadius = 0.12f;   // Lebar deteksi laras senjata
+    [SerializeField] private float maxWallPushback = 0.45f;   // Seberapa jauh tangan bisa ditarik ke belakang
+    [SerializeField] private float wallPushbackSpeed = 18f;   // Kecepatan tangan menarik/maju kembali
+    [SerializeField] private bool blockFireWhenBlocked = false; // Centang jika ingin senjata tidak bisa menembak saat mentok tembok
+
     private InputAction fireAction;
     private InputAction aimAction;
     private InputAction reloadAction;
@@ -31,11 +39,22 @@ public class GunController : MonoBehaviour
     private float nextFireTime;
     private int currentAmmo;
     private bool isReloading;
+    private bool isObstructedByWall;
 
     private Vector3 initialRecoilLocalPos;
     private Vector3 currentRecoilOffset;
+    private Vector3 currentWallOffset;
 
     private static readonly int IsReloadingHash = Animator.StringToHash("IsReloading");
+
+    void Awake()
+    {
+        // Fallback otomatis ke layer Border jika belum diatur di Inspector
+        if (wallLayer.value == 0)
+        {
+            wallLayer = LayerMask.GetMask("Border", "border");
+        }
+    }
 
     void Start()
     {
@@ -61,15 +80,22 @@ public class GunController : MonoBehaviour
     void Update()
     {
         HandleAiming();
-        RecoverRecoil();
+        HandleWallObstruction();
+        UpdateHandsPosition();
 
         if (reloadAction != null && reloadAction.WasPressedThisFrame())
         {
             StartReload();
         }
 
-        if (!isReloading && currentAmmo > 0 && fireAction != null
-            && fireAction.IsPressed() && Time.time >= nextFireTime)
+        bool canFire = !isReloading
+            && currentAmmo > 0
+            && (!blockFireWhenBlocked || !isObstructedByWall)
+            && fireAction != null
+            && fireAction.IsPressed()
+            && Time.time >= nextFireTime;
+
+        if (canFire)
         {
             Shoot();
             currentAmmo--;
@@ -91,6 +117,42 @@ public class GunController : MonoBehaviour
         }
     }
 
+    private void HandleWallObstruction()
+    {
+        if (recoilTransform == null) return;
+
+        // Gunakan titik pangkal awal (sebelum mundur) agar deteksi tidak bergetar/jitter
+        Vector3 baseWorldPos = recoilTransform.parent != null
+            ? recoilTransform.parent.TransformPoint(initialRecoilLocalPos)
+            : transform.position;
+
+        Vector2 aimDirection = transform.up;
+        RaycastHit2D hit = Physics2D.CircleCast(baseWorldPos, wallCheckRadius, aimDirection, wallCheckDistance, wallLayer);
+
+        Vector3 targetWallOffset = Vector3.zero;
+        if (hit.collider != null)
+        {
+            float penetration = wallCheckDistance - hit.distance;
+            float pushbackAmount = Mathf.Clamp(penetration, 0f, maxWallPushback);
+            targetWallOffset = Vector3.down * pushbackAmount;
+            isObstructedByWall = pushbackAmount >= maxWallPushback * 0.85f;
+        }
+        else
+        {
+            isObstructedByWall = false;
+        }
+
+        currentWallOffset = Vector3.Lerp(currentWallOffset, targetWallOffset, wallPushbackSpeed * Time.deltaTime);
+    }
+
+    private void UpdateHandsPosition()
+    {
+        if (recoilTransform == null) return;
+
+        currentRecoilOffset = Vector3.Lerp(currentRecoilOffset, Vector3.zero, recoilRecoverySpeed * Time.deltaTime);
+        recoilTransform.localPosition = initialRecoilLocalPos + currentRecoilOffset + currentWallOffset;
+    }
+
     private Vector3 GetFallbackMouseWorldPos()
     {
         if (Camera.main == null || Mouse.current == null)
@@ -102,17 +164,8 @@ public class GunController : MonoBehaviour
         return worldPos;
     }
 
-    private void RecoverRecoil()
-    {
-        if (recoilTransform == null) return;
-
-        currentRecoilOffset = Vector3.Lerp(currentRecoilOffset, Vector3.zero, recoilRecoverySpeed * Time.deltaTime);
-        recoilTransform.localPosition = initialRecoilLocalPos + currentRecoilOffset;
-    }
-
     private void ApplyRecoil()
     {
-        // Geser mundur (-Y lokal karena depan karakter adalah +Y)
         currentRecoilOffset += Vector3.down * recoilDistance;
         currentRecoilOffset.y = Mathf.Clamp(currentRecoilOffset.y, -maxRecoilDistance, 0f);
     }
@@ -158,5 +211,19 @@ public class GunController : MonoBehaviour
 
         ApplyRecoil();
         EnemyIdleAI.MakeNoise(transform.position, 15f);
+    }
+
+    // Visualisasi garis deteksi dinding di jendela Scene (garis kuning = jarak laras)
+    private void OnDrawGizmosSelected()
+    {
+        Transform target = recoilTransform != null ? recoilTransform : transform;
+        Vector3 basePos = Application.isPlaying && target.parent != null
+            ? target.parent.TransformPoint(initialRecoilLocalPos)
+            : target.position;
+
+        Gizmos.color = Color.yellow;
+        Vector3 endPos = basePos + transform.up * wallCheckDistance;
+        Gizmos.DrawLine(basePos, endPos);
+        Gizmos.DrawWireSphere(endPos, wallCheckRadius);
     }
 }

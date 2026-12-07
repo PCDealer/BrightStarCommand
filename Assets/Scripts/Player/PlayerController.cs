@@ -178,7 +178,7 @@ public class PlayerController : MonoBehaviour
             bodyTransform.localRotation = Quaternion.Euler(0f, 0f, bodyBaseAngle + currentBodyAngle);
         }
 
-        // 2. Kaki mengikuti arah gerak / badan, dibatasi agar tidak pernah berputar 360° berlawanan dengan badan
+        // 2. Kaki mengikuti arah gerak / badan, dibatasi agar tidak pernah berputar 360ï¿½ berlawanan dengan badan
         if (legsTransform != null)
         {
             Vector2 moveDir = new Vector2(smoothMovement.x, smoothMovement.y);
@@ -189,7 +189,7 @@ public class PlayerController : MonoBehaviour
                 float moveAngle = Mathf.Atan2(moveDir.y, moveDir.x) * Mathf.Rad2Deg - 90f;
                 float angleDiff = Mathf.DeltaAngle(currentBodyAngle, moveAngle);
 
-                // Jika bergerak mundur (> 95° dari arah hadap badan), kaki tetap menghadap depan (backpedal)
+                // Jika bergerak mundur (> 95ï¿½ dari arah hadap badan), kaki tetap menghadap depan (backpedal)
                 if (Mathf.Abs(angleDiff) > 95f)
                 {
                     moveAngle += 180f;
@@ -201,7 +201,7 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                // Saat diam dan memutar mouse 360°, kaki otomatis ikut berputar mengikuti badan jika melebihi batas
+                // Saat diam dan memutar mouse 360ï¿½, kaki otomatis ikut berputar mengikuti badan jika melebihi batas
                 float idleDiff = Mathf.DeltaAngle(currentBodyAngle, currentLegsAngle);
                 float clampedIdleOffset = Mathf.Clamp(idleDiff, -maxLegsAngleOffset, maxLegsAngleOffset);
                 targetLegsAngle = currentBodyAngle + clampedIdleOffset;
@@ -248,8 +248,11 @@ public class PlayerController : MonoBehaviour
     {
         if (legsAnimator != null)
         {
-            legsAnimator.SetBool(IsMovingHash, isMoving);
-            legsAnimator.SetBool(IsRunningHash, isSprinting && isMoving);
+            // Animasi langkah hanya aktif jika bergerak DAN tidak sedang crouch maupun aiming
+            bool shouldAnimateLegs = isMoving && !isCrouching && !isAiming;
+
+            legsAnimator.SetBool(IsMovingHash, shouldAnimateLegs);
+            legsAnimator.SetBool(IsRunningHash, isSprinting && shouldAnimateLegs);
         }
     }
 
