@@ -14,7 +14,6 @@ public class PlayerStats : MonoBehaviour
     [SerializeField] private float staminaRecoveryRate = 20f;
     [FormerlySerializedAs("staminaConsumptionRate")]
     [SerializeField] private float sprintStaminaRate = 100f;
-    [SerializeField] private float kickStaminaRate = 20f;
 
     private bool staminaExhausted;
     private bool staminaConsumptionActive;
@@ -77,6 +76,4 @@ public class PlayerStats : MonoBehaviour
         ConsumeStamina(amount);
         return true;
     }
-
-    public float KickStaminaRate => kickStaminaRate;
 }
