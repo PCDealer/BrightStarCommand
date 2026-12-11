@@ -13,9 +13,7 @@ public class KeycardDoor : MonoBehaviour
     public float interactRange = 2f;
     public KeyCode interactKey = KeyCode.E;
 
-    [Header("Door Visuals & State")]
-    public Sprite closedSprite;
-    public Sprite openSprite;
+    [Header("Door State")]
     public bool isOpen = false;
 
     [Tooltip("Optional extra step when you have all required items")]
@@ -25,19 +23,17 @@ public class KeycardDoor : MonoBehaviour
     public UnityEvent onLockedAction;
 
     private BoxCollider2D col;
-    private SpriteRenderer sr;
     private PlayerHolder playerHolder;
 
     void Awake()
     {
         col = GetComponent<BoxCollider2D>();
-        sr = GetComponent<SpriteRenderer>();
     }
 
     void Start()
     {
         playerHolder = FindAnyObjectByType<PlayerHolder>();
-        ApplyVisual();
+        ApplyColliderState();
     }
 
     void Update()
@@ -51,7 +47,7 @@ public class KeycardDoor : MonoBehaviour
             {
                 // IF player has every required item -> open door & run next step
                 isOpen = true;
-                ApplyVisual();
+                ApplyColliderState();
                 onUnlockedAction?.Invoke();
             }
             else
@@ -72,12 +68,8 @@ public class KeycardDoor : MonoBehaviour
         return Input.GetKeyDown(interactKey);
     }
 
-    void ApplyVisual()
+    void ApplyColliderState()
     {
         col.isTrigger = isOpen;
-        if (sr == null) return;
-
-        if (isOpen && openSprite != null) sr.sprite = openSprite;
-        else if (!isOpen && closedSprite != null) sr.sprite = closedSprite;
     }
 }
