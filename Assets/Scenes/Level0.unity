@@ -25349,21 +25349,9 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 3008769143469992154, guid: 416fa18536644b647895e3ae7dc3494e, type: 3}
-      propertyPath: attackRange
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 3008769143469992154, guid: 416fa18536644b647895e3ae7dc3494e, type: 3}
-      propertyPath: attackDamage
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 3008769143469992154, guid: 416fa18536644b647895e3ae7dc3494e, type: 3}
       propertyPath: playerTarget
       value: 
       objectReference: {fileID: 914930486757853661}
-    - target: {fileID: 3008769143469992154, guid: 416fa18536644b647895e3ae7dc3494e, type: 3}
-      propertyPath: attackCooldown
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 6301746036696998350, guid: 416fa18536644b647895e3ae7dc3494e, type: 3}
       propertyPath: m_Name
       value: EnemyIdle

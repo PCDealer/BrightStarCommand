@@ -606,9 +606,11 @@ MonoBehaviour:
   investigateWaitTime: 3
   minPointSeparation: 1.8
   nearbySearchSpread: 4
-  attackRange: 1.4
-  attackDamage: 15
-  attackCooldown: 1.4
+  attackRange: 2
+  surfaceAttackReach: 0.45
+  attackDamage: 10
+  knockbackForce: 12
+  attackCooldown: 0.1
   attackHitDelay: 0.2
   headTransform: {fileID: 1830586737151632445}
   bodyTransform: {fileID: 2370181433474309002}

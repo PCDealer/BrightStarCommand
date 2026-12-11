@@ -79,6 +79,7 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         playerInput = GetComponent<PlayerInput>();
         playerStats = GetComponent<PlayerStats>();
+        PlayerStats.OnPlayerDied += HandlePlayerDied;
         cameraController = FindAnyObjectByType<CameraController>();
 
         if (legsTransform != null)
@@ -120,6 +121,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Taruh di baris paling atas Update()
+        if (playerStats != null && playerStats.IsDead) return;
+
         bool aimPressed = aimAction != null && aimAction.IsPressed();
         if (aimPressed != isAiming)
         {
@@ -329,6 +333,12 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (playerStats != null && playerStats.IsDead)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
         Vector2 moveVelocity = new Vector2(smoothMovement.x, smoothMovement.y) * moveSpeed;
         rb.MovePosition(rb.position + (moveVelocity + knockbackVelocity) * Time.fixedDeltaTime);
 
@@ -344,6 +354,8 @@ public class PlayerController : MonoBehaviour
 
     private void OnDestroy()
     {
+        PlayerStats.OnPlayerDied -= HandlePlayerDied;
+
         if (sprintAction != null)
         {
             sprintAction.performed -= HandleSprint;
@@ -359,6 +371,8 @@ public class PlayerController : MonoBehaviour
 
     public void OnMove(InputValue value)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         rawInput = value.Get<Vector2>();
         isMoving = rawInput.sqrMagnitude > 0f;
         UpdateMovementState();
@@ -376,6 +390,8 @@ public class PlayerController : MonoBehaviour
 
     private void SetSprinting(bool isPressed)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         isSprinting = isPressed && isMoving && canSprint && !isCrouching && !isAiming;
         UpdateMovementState();
     }
@@ -392,6 +408,8 @@ public class PlayerController : MonoBehaviour
 
     private void SetCrouching(bool isPressed)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         isCrouching = isPressed;
 
         if (isCrouching)
@@ -404,4 +422,35 @@ public class PlayerController : MonoBehaviour
 
     public void OnFire(InputValue value) { }
     public void OnAim(InputValue value) { }
+
+    private void HandlePlayerDied()
+    {
+        if (playerStats != null && !playerStats.IsDead) return;
+
+        rawInput = Vector2.zero;
+        smoothMovement = Vector3.zero;
+        smoothInputVelocity = Vector3.zero;
+        knockbackVelocity = Vector2.zero;
+        moveSpeed = 0f;
+        targetMoveSpeed = 0f;
+
+        isMoving = false;
+        isSprinting = false;
+        isCrouching = false;
+        isAiming = false;
+
+        if (speedTransitionCoroutine != null)
+        {
+            StopCoroutine(speedTransitionCoroutine);
+            speedTransitionCoroutine = null;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        playerStats?.SetStaminaConsumptionActive(false);
+        UpdateAnimations();
+    }
 }
