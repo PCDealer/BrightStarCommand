@@ -210,7 +210,8 @@ public class GunController : MonoBehaviour
         rb.linearVelocity = shootDirection * bulletSpeed;
 
         ApplyRecoil();
-        EnemyIdleAI.MakeNoise(transform.position, 15f);
+        // Parameter 'true' menandakan suara tembakan sehingga range deteksi EnemyIdleAI melonjak tajam
+        EnemyIdleAI.MakeNoise(transform.position, 15f, true);
     }
 
     // Visualisasi garis deteksi dinding di jendela Scene (garis kuning = jarak laras)
