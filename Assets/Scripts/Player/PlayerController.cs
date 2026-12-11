@@ -13,9 +13,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float moveDuration = 0.5f;
     [SerializeField] private AnimationCurve movementCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [Header("Knockback Settings")]
+    [SerializeField] private float knockbackDecay = 12f; // Semakin besar, semakin cepat player pulih dari dorongan
+
     [Header("Character Parts & Rotation")]
     [SerializeField] private Transform legsTransform;
-    [SerializeField] private float maxLegsAngleOffset = 45f; // Batas maksimal selisih sudut kaki & badan
+    [SerializeField] private float maxLegsAngleOffset = 45f;
     [SerializeField] private float legsRotationDamping = 0.08f;
     [SerializeField] private Transform bodyTransform;
     [SerializeField] private float bodyRotationDamping = 0.08f;
@@ -49,6 +52,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 rawInput;
     private Vector3 smoothMovement;
     private Vector3 smoothInputVelocity;
+    private Vector2 knockbackVelocity;
     private Coroutine speedTransitionCoroutine;
     private float moveSpeed;
     private float targetMoveSpeed;
@@ -75,6 +79,7 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         playerInput = GetComponent<PlayerInput>();
         playerStats = GetComponent<PlayerStats>();
+        PlayerStats.OnPlayerDied += HandlePlayerDied;
         cameraController = FindAnyObjectByType<CameraController>();
 
         if (legsTransform != null)
@@ -116,6 +121,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Taruh di baris paling atas Update()
+        if (playerStats != null && playerStats.IsDead) return;
+
         bool aimPressed = aimAction != null && aimAction.IsPressed();
         if (aimPressed != isAiming)
         {
@@ -164,6 +172,23 @@ public class PlayerController : MonoBehaviour
         UpdateAnimations();
     }
 
+    public void ApplyKnockback(Vector2 attackerPosition, float force)
+    {
+        if (force <= 0f) return;
+
+        Vector2 pushDirection = (Vector2)transform.position - attackerPosition;
+        if (pushDirection.sqrMagnitude < 0.0001f)
+        {
+            pushDirection = -transform.up;
+        }
+        else
+        {
+            pushDirection.Normalize();
+        }
+
+        knockbackVelocity = pushDirection * force;
+    }
+
     private void HandleCharacterRotations(Vector3 mousePos, Vector2 pointerDirection)
     {
         // 1. Badan menghadap arah kursor/tembakan secara mulus
@@ -178,7 +203,7 @@ public class PlayerController : MonoBehaviour
             bodyTransform.localRotation = Quaternion.Euler(0f, 0f, bodyBaseAngle + currentBodyAngle);
         }
 
-        // 2. Kaki mengikuti arah gerak / badan, dibatasi agar tidak pernah berputar 360� berlawanan dengan badan
+        // 2. Kaki mengikuti arah gerak / badan dengan batas sudut pinggang
         if (legsTransform != null)
         {
             Vector2 moveDir = new Vector2(smoothMovement.x, smoothMovement.y);
@@ -189,7 +214,6 @@ public class PlayerController : MonoBehaviour
                 float moveAngle = Mathf.Atan2(moveDir.y, moveDir.x) * Mathf.Rad2Deg - 90f;
                 float angleDiff = Mathf.DeltaAngle(currentBodyAngle, moveAngle);
 
-                // Jika bergerak mundur (> 95� dari arah hadap badan), kaki tetap menghadap depan (backpedal)
                 if (Mathf.Abs(angleDiff) > 95f)
                 {
                     moveAngle += 180f;
@@ -201,7 +225,6 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                // Saat diam dan memutar mouse 360�, kaki otomatis ikut berputar mengikuti badan jika melebihi batas
                 float idleDiff = Mathf.DeltaAngle(currentBodyAngle, currentLegsAngle);
                 float clampedIdleOffset = Mathf.Clamp(idleDiff, -maxLegsAngleOffset, maxLegsAngleOffset);
                 targetLegsAngle = currentBodyAngle + clampedIdleOffset;
@@ -213,7 +236,6 @@ public class PlayerController : MonoBehaviour
                 ref legsAngleVelocity,
                 legsRotationDamping);
 
-            // Pengaman keras agar kaki tidak pernah tertinggal melebihi batas pinggang saat mouse digerakkan cepat
             float finalDiff = Mathf.DeltaAngle(currentBodyAngle, currentLegsAngle);
             if (Mathf.Abs(finalDiff) > maxLegsAngleOffset)
             {
@@ -248,7 +270,6 @@ public class PlayerController : MonoBehaviour
     {
         if (legsAnimator != null)
         {
-            // Animasi langkah hanya aktif jika bergerak DAN tidak sedang crouch maupun aiming
             bool shouldAnimateLegs = isMoving && !isCrouching && !isAiming;
 
             legsAnimator.SetBool(IsMovingHash, shouldAnimateLegs);
@@ -312,11 +333,29 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        rb.MovePosition(rb.position + new Vector2(smoothMovement.x, smoothMovement.y) * moveSpeed * Time.fixedDeltaTime);
+        if (playerStats != null && playerStats.IsDead)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Vector2 moveVelocity = new Vector2(smoothMovement.x, smoothMovement.y) * moveSpeed;
+        rb.MovePosition(rb.position + (moveVelocity + knockbackVelocity) * Time.fixedDeltaTime);
+
+        if (knockbackVelocity.sqrMagnitude > 0.001f)
+        {
+            knockbackVelocity = Vector2.Lerp(knockbackVelocity, Vector2.zero, knockbackDecay * Time.fixedDeltaTime);
+        }
+        else
+        {
+            knockbackVelocity = Vector2.zero;
+        }
     }
 
     private void OnDestroy()
     {
+        PlayerStats.OnPlayerDied -= HandlePlayerDied;
+
         if (sprintAction != null)
         {
             sprintAction.performed -= HandleSprint;
@@ -332,6 +371,8 @@ public class PlayerController : MonoBehaviour
 
     public void OnMove(InputValue value)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         rawInput = value.Get<Vector2>();
         isMoving = rawInput.sqrMagnitude > 0f;
         UpdateMovementState();
@@ -349,6 +390,8 @@ public class PlayerController : MonoBehaviour
 
     private void SetSprinting(bool isPressed)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         isSprinting = isPressed && isMoving && canSprint && !isCrouching && !isAiming;
         UpdateMovementState();
     }
@@ -365,6 +408,8 @@ public class PlayerController : MonoBehaviour
 
     private void SetCrouching(bool isPressed)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         isCrouching = isPressed;
 
         if (isCrouching)
@@ -377,4 +422,35 @@ public class PlayerController : MonoBehaviour
 
     public void OnFire(InputValue value) { }
     public void OnAim(InputValue value) { }
+
+    private void HandlePlayerDied()
+    {
+        if (playerStats != null && !playerStats.IsDead) return;
+
+        rawInput = Vector2.zero;
+        smoothMovement = Vector3.zero;
+        smoothInputVelocity = Vector3.zero;
+        knockbackVelocity = Vector2.zero;
+        moveSpeed = 0f;
+        targetMoveSpeed = 0f;
+
+        isMoving = false;
+        isSprinting = false;
+        isCrouching = false;
+        isAiming = false;
+
+        if (speedTransitionCoroutine != null)
+        {
+            StopCoroutine(speedTransitionCoroutine);
+            speedTransitionCoroutine = null;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        playerStats?.SetStaminaConsumptionActive(false);
+        UpdateAnimations();
+    }
 }

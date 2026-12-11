@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 4459622118850157032}
   m_Layer: 0
   m_Name: Legs
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -26,13 +26,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 224551891812443481}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: 0.0000004768371, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 552678460593205549}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &5217880825867416334
 SpriteRenderer:
   serializedVersion: 3
@@ -82,15 +82,15 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
-  m_Color: {r: 0, g: 0.7490196, b: 1, a: 1}
+  m_Sprite: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 2}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!95 &4459622118850157032
@@ -126,7 +126,7 @@ GameObject:
   - component: {fileID: 2431895863208094074}
   m_Layer: 0
   m_Name: Fire Point
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -158,7 +158,7 @@ GameObject:
   - component: {fileID: 5796989315923310837}
   m_Layer: 0
   m_Name: Head
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -248,9 +248,10 @@ GameObject:
   m_Component:
   - component: {fileID: 5703540820390626189}
   - component: {fileID: 2367449639589569598}
+  - component: {fileID: 6995867874032920048}
   m_Layer: 0
   m_Name: Gun Body
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -264,8 +265,8 @@ Transform:
   m_GameObject: {fileID: 3569135888270886829}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.07, y: 0.847, z: 0}
-  m_LocalScale: {x: 1.7218742, y: 0.8287139, z: 0.55247587}
+  m_LocalPosition: {x: 0.07, y: 0.98, z: 0}
+  m_LocalScale: {x: 1.8944061, y: 0.9117511, z: 0.607834}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7155455732988286431}
@@ -330,6 +331,28 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!95 &6995867874032920048
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3569135888270886829}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d6c7cee8a6a9d774e9c7fca2e839eef8, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &5816980964558946190
 GameObject:
   m_ObjectHideFlags: 0
@@ -519,7 +542,7 @@ Rigidbody2D:
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 1
-  m_Mass: 3.1415927
+  m_Mass: 0.8390961
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 0
@@ -575,14 +598,16 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  legsTransform: {fileID: 0}
-  legsTurnSpeed: 720
-  bodyTransform: {fileID: 7155455732988286431}
+  knockbackDecay: 12
+  legsTransform: {fileID: 819801672795509085}
+  maxLegsAngleOffset: 45
+  legsRotationDamping: 0.08
+  bodyTransform: {fileID: 5123680878935949070}
   bodyRotationDamping: 0.05
-  headTransform: {fileID: 0}
+  headTransform: {fileID: 3956610939895454375}
   maxHeadAngle: 55
   headRotationDamping: 0.04
-  legsAnimator: {fileID: 0}
+  legsAnimator: {fileID: 4459622118850157032}
   aimLight: {fileID: 6404976850561239775}
   normalLightScale: 8
   aimLightScale: 17
@@ -644,8 +669,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   health: 100
   maxHealth: 100
-  armor: 50
-  maxArmor: 50
+  armor: 0
+  maxArmor: 0
+  useArmorAbsorption: 0
   stamina: 100
   maxStamina: 100
   staminaRecoveryRate: 10
@@ -705,7 +731,7 @@ GameObject:
   - component: {fileID: 7228713178841271788}
   m_Layer: 0
   m_Name: Gun Pivot
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -742,7 +768,7 @@ MonoBehaviour:
   firePoint: {fileID: 2431895863208094074}
   bulletPrefab: {fileID: 4437469620609175911, guid: 9474d9b30a60b442e96f1a926acddd7f, type: 3}
   recoilTransform: {fileID: 0}
-  handsAnimator: {fileID: 0}
+  handsAnimator: {fileID: 6995867874032920048}
   bulletSpeed: 250
   fireRate: 0.1
   bulletSpread: 10
@@ -752,6 +778,14 @@ MonoBehaviour:
   recoilDistance: 0.15
   maxRecoilDistance: 0.25
   recoilRecoverySpeed: 14
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  wallCheckDistance: 1
+  wallCheckRadius: 1
+  maxWallPushback: 0.7
+  wallPushbackSpeed: 18
+  blockFireWhenBlocked: 1
 --- !u!1 &6793046210933074190
 GameObject:
   m_ObjectHideFlags: 0
@@ -765,7 +799,7 @@ GameObject:
   - component: {fileID: 8205788010064939960}
   m_Layer: 0
   m_Name: Hitbox
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -780,7 +814,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1.03362, y: 1.03362, z: 1.03362}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 552678460593205549}
@@ -893,7 +927,7 @@ GameObject:
   - component: {fileID: 1871891217540479109}
   m_Layer: 0
   m_Name: Body
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

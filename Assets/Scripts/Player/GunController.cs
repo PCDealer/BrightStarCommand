@@ -31,6 +31,8 @@ public class GunController : MonoBehaviour
     [SerializeField] private float wallPushbackSpeed = 18f;   // Kecepatan tangan menarik/maju kembali
     [SerializeField] private bool blockFireWhenBlocked = false; // Centang jika ingin senjata tidak bisa menembak saat mentok tembok
 
+    private PlayerStats playerStats;
+
     private InputAction fireAction;
     private InputAction aimAction;
     private InputAction reloadAction;
@@ -58,6 +60,8 @@ public class GunController : MonoBehaviour
 
     void Start()
     {
+        playerStats = GetComponentInParent<PlayerStats>();
+
         PlayerInput playerInput = GetComponentInParent<PlayerInput>();
         cameraController = FindAnyObjectByType<CameraController>();
 
@@ -79,6 +83,11 @@ public class GunController : MonoBehaviour
 
     void Update()
     {
+        if (playerStats != null && playerStats.IsDead)
+        {
+            return;
+        }
+
         HandleAiming();
         HandleWallObstruction();
         UpdateHandsPosition();
@@ -210,7 +219,8 @@ public class GunController : MonoBehaviour
         rb.linearVelocity = shootDirection * bulletSpeed;
 
         ApplyRecoil();
-        EnemyIdleAI.MakeNoise(transform.position, 15f);
+        // Parameter 'true' menandakan suara tembakan sehingga range deteksi EnemyIdleAI melonjak tajam
+        EnemyIdleAI.MakeNoise(transform.position, 15f, true);
     }
 
     // Visualisasi garis deteksi dinding di jendela Scene (garis kuning = jarak laras)
