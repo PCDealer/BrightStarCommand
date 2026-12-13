@@ -12,6 +12,9 @@ public class CablePuzzleStandalone : MonoBehaviour
     [SerializeField] private bool startUnlockedImmediately = false;
     [SerializeField] private bool debugLogs = true;
 
+    [Header("Abort / Close Target (Empty with UI Image Child)")]
+    [SerializeField] private GameObject abortButtonObject;
+
     [Header("8 Left & 8 Right BoxCollider2D Connectors")]
     [SerializeField] private List<BoxCollider2D> leftConnectors = new List<BoxCollider2D>(8);
     [SerializeField] private List<BoxCollider2D> rightConnectors = new List<BoxCollider2D>(8);
@@ -163,6 +166,72 @@ public class CablePuzzleStandalone : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Aborts the minigame: clears wires and progress, hides the canvas,
+    /// and does NOT fire OnCompleted or completion events.
+    /// </summary>
+    public void AbortPuzzle()
+    {
+        if (completeRoutine != null)
+        {
+            StopCoroutine(completeRoutine);
+            completeRoutine = null;
+        }
+
+        ClearCables();
+        socketColorIds.Clear();
+        socketColors.Clear();
+        usedSockets.Clear();
+
+        draggedLeft = null;
+        connectedCount = 0;
+        pointerHeld = false;
+        IsUnlocked = false;
+        IsCompleted = false;
+
+        if (canvasToHide != null)
+        {
+            canvasToHide.SetActive(false);
+        }
+
+        if (debugLogs) Debug.Log("[CablePuzzleStandalone] Puzzle aborted via Abort Button Object (no completion events fired).");
+    }
+
+    private bool WasAbortTargetClicked(Vector2 screenPos)
+    {
+        if (abortButtonObject == null || !abortButtonObject.activeInHierarchy) return false;
+
+        // Check the abort object itself and any child UI Image / RectTransform (like your X pic)
+        RectTransform[] rects = abortButtonObject.GetComponentsInChildren<RectTransform>(false);
+        for (int i = 0; i < rects.Length; i++)
+        {
+            RectTransform rt = rects[i];
+            if (rt == null) continue;
+
+            Camera uiCam = GetUiCamera(rt);
+            if (RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, uiCam))
+            {
+                return true;
+            }
+        }
+
+        // Fallback if it has a 2D collider
+        Collider2D[] cols = abortButtonObject.GetComponentsInChildren<Collider2D>(false);
+        if (cols.Length > 0)
+        {
+            Vector2 worldPt = ScreenToWorld2D(screenPos);
+            for (int i = 0; i < cols.Length; i++)
+            {
+                if (cols[i] != null && cols[i].OverlapPoint(worldPt))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private void SetSocketColor(BoxCollider2D socket, int colorId)
     {
         if (socket == null) return;
@@ -190,10 +259,23 @@ public class CablePuzzleStandalone : MonoBehaviour
         if (!IsUnlocked)
         {
             CheckDoorGoneAndUnlock();
-            if (!IsUnlocked) return;
         }
 
         if (!ReadPointer(out Vector2 screenPos, out bool isDown)) return;
+
+        // Check for clicking the abort empty/child X image on mouse/touch press
+        if (isDown && !pointerHeld && WasAbortTargetClicked(screenPos))
+        {
+            pointerHeld = true;
+            AbortPuzzle();
+            return;
+        }
+
+        if (!IsUnlocked)
+        {
+            pointerHeld = isDown;
+            return;
+        }
 
         if (isDown && !pointerHeld)
         {

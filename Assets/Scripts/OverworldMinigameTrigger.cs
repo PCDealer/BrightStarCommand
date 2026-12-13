@@ -117,6 +117,11 @@ public class OverworldMinigameTrigger : MonoBehaviour
         {
             minigameCanvas.SetActive(true);
         }
+
+        if (cablePuzzle != null)
+        {
+            cablePuzzle.ResetPuzzle(false);
+        }
     }
 
     private void HandlePuzzleCompleted()
