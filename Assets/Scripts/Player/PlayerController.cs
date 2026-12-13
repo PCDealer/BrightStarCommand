@@ -453,4 +453,38 @@ public class PlayerController : MonoBehaviour
         playerStats?.SetStaminaConsumptionActive(false);
         UpdateAnimations();
     }
+
+    private bool isMinigameLocked;
+
+    public void SetMinigameLocked(bool locked)
+    {
+        isMinigameLocked = locked;
+        if (!locked) return;
+
+        rawInput = Vector2.zero;
+        smoothMovement = Vector3.zero;
+        smoothInputVelocity = Vector3.zero;
+        knockbackVelocity = Vector2.zero;
+        moveSpeed = 0f;
+        targetMoveSpeed = 0f;
+
+        isMoving = false;
+        isSprinting = false;
+        isCrouching = false;
+        isAiming = false;
+
+        if (speedTransitionCoroutine != null)
+        {
+            StopCoroutine(speedTransitionCoroutine);
+            speedTransitionCoroutine = null;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        playerStats?.SetStaminaConsumptionActive(false);
+        UpdateAnimations();
+    }
 }
