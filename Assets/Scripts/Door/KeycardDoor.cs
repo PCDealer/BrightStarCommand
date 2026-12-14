@@ -27,6 +27,8 @@ public class KeycardDoor : MonoBehaviour
     private BoxCollider2D col;
     private SpriteRenderer sr;
     private PlayerHolder playerHolder;
+    private bool isLockedDownByHoldout;
+    private bool wasOpenBeforeHoldout;
 
     void Awake()
     {
@@ -42,7 +44,7 @@ public class KeycardDoor : MonoBehaviour
 
     void Update()
     {
-        if (playerHolder == null) return;
+        if (playerHolder == null || isLockedDownByHoldout) return;
 
         float dist = Vector2.Distance(transform.position, playerHolder.transform.position);
         if (dist <= interactRange && PressedInteractKey())
@@ -59,6 +61,24 @@ public class KeycardDoor : MonoBehaviour
                 // ELSE -> do not open
                 onLockedAction?.Invoke();
             }
+        }
+    }
+
+    public void ForceCloseForHoldout()
+    {
+        wasOpenBeforeHoldout = isOpen;
+        isLockedDownByHoldout = true;
+        isOpen = false;
+        ApplyVisual();
+    }
+
+    public void ReleaseHoldoutLock(bool reopenIfWasOpen = true)
+    {
+        isLockedDownByHoldout = false;
+        if (reopenIfWasOpen && wasOpenBeforeHoldout)
+        {
+            isOpen = true;
+            ApplyVisual();
         }
     }
 

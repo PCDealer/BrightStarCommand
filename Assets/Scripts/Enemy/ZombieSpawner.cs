@@ -9,9 +9,7 @@ public class ZombieSpawner : MonoBehaviour
     [SerializeField] private Transform[] spawnPoints;
     [Tooltip("How many zombies to spawn per second while active")]
     [SerializeField] private float spawnsPerSecond = 1.5f;
-    [Tooltip("How long this spawner stays active (in seconds). 0 = runs until manually stopped")]
-    [SerializeField] private float activeDuration = 10f;
-    [Tooltip("Deactivate this GameObject automatically when finished")]
+    [Tooltip("Deactivate this GameObject automatically when stopped")]
     [SerializeField] private bool disableGameObjectOnFinish = true;
 
     public bool IsSpawning { get; private set; }
@@ -70,7 +68,7 @@ public class ZombieSpawner : MonoBehaviour
         float interval = 1f / safeRate;
         float nextSpawnTime = 0f;
 
-        while (activeDuration <= 0f || elapsed < activeDuration)
+        while (true)
         {
             if (elapsed >= nextSpawnTime)
             {
@@ -80,15 +78,6 @@ public class ZombieSpawner : MonoBehaviour
 
             elapsed += Time.deltaTime;
             yield return null;
-        }
-
-        spawnRoutine = null;
-        IsSpawning = false;
-        OnSpawnerFinished?.Invoke(this);
-
-        if (disableGameObjectOnFinish)
-        {
-            gameObject.SetActive(false);
         }
     }
 

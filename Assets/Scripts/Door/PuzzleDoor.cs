@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class PuzzleDoor : MonoBehaviour
 {
     [Header("Unlock & Open Behavior")]
+    [Tooltip("Check this if the door should start unlocked so you can pass through before a holdout locks it.")]
     [SerializeField] private bool isUnlocked = false;
     [Tooltip("If true, pressing E in range opens the door once unlocked. If false, unlocking opens it immediately.")]
     [SerializeField] private bool requireInteractWhenUnlocked = false;
@@ -20,6 +21,7 @@ public class PuzzleDoor : MonoBehaviour
     [Header("Optional Events")]
     [SerializeField] private UnityEvent onDoorUnlocked;
     [SerializeField] private UnityEvent onDoorOpened;
+    [SerializeField] private UnityEvent onDoorClosed;
     [SerializeField] private UnityEvent onAttemptWhileLocked;
 
     private BoxCollider2D col;
@@ -48,6 +50,11 @@ public class PuzzleDoor : MonoBehaviour
             if (playerObj != null) playerTransform = playerObj.transform;
         }
 
+        if (isOpen && !isUnlocked)
+        {
+            isOpen = false;
+        }
+
         ApplyVisual();
     }
 
@@ -71,9 +78,20 @@ public class PuzzleDoor : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Locks and closes this PuzzleDoor for a holdout wave so it cannot be opened until unlocked again.
+    /// </summary>
+    public void LockAndCloseForHoldout()
+    {
+        isUnlocked = false;
+        isOpen = false;
+        ApplyVisual();
+        onDoorClosed?.Invoke();
+    }
+
     public void UnlockDoor()
     {
-        if (isUnlocked) return;
+        if (isUnlocked && (!requireInteractWhenUnlocked || isOpen)) return;
 
         isUnlocked = true;
         onDoorUnlocked?.Invoke();
@@ -86,12 +104,23 @@ public class PuzzleDoor : MonoBehaviour
 
     public void OpenDoor()
     {
-        if (isOpen) return;
+        if (!isUnlocked || isOpen) return;
 
-        isUnlocked = true;
         isOpen = true;
         ApplyVisual();
         onDoorOpened?.Invoke();
+    }
+
+    public void CloseDoor(bool lockDoor = false)
+    {
+        if (lockDoor)
+        {
+            isUnlocked = false;
+        }
+
+        isOpen = false;
+        ApplyVisual();
+        onDoorClosed?.Invoke();
     }
 
     private bool PressedInteractKey()

@@ -1,119 +1,88 @@
-//using System.Collections;
-//using System.Collections.Generic;
-//using UnityEngine;
-//using UnityEngine.Events;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
 
-//public class MinigameWaveAndDoorSequence : MonoBehaviour
-//{
-//    [Header("Instance Info")]
-//    [SerializeField] private string sequenceId = "Panel_1_Sequence";
+public class MinigameWaveAndDoorSequence : MonoBehaviour
+{
+    [Header("Label (To Tell Multiple Sequences Apart)")]
+    [SerializeField] private string sequenceName = "Sequence 1";
 
-//    [Header("Target Overworld Panel (Unique Per Location)")]
-//    [SerializeField] private OverworldMinigameTrigger targetOverworldPanel;
-//    [SerializeField] private bool autoStartWhenPanelCompletes = true;
+    [Header("Holdout Lockdown (Doors That Lock & Close During Wave)")]
+    [SerializeField] private List<KeycardDoor> keycardDoorsToCloseDuringWave = new List<KeycardDoor>();
+    [SerializeField] private bool reopenClosedKeycardDoorsWhenWaveEnds = false;
+    [SerializeField] private List<PuzzleDoor> puzzleDoorsToLockDuringWave = new List<PuzzleDoor>();
 
-//    [Header("Zombie Spawners Wave (This Panel Only)")]
-//    [SerializeField] private List<ZombieSpawner> zombieSpawners = new List<ZombieSpawner>();
-//    [Tooltip("How long this wave's spawners stay active (in seconds) before deactivating and unlocking the door")]
-//    [SerializeField] private float waveDuration = 10f;
+    [Header("Step 1: Zombie Spawners Wave")]
+    [SerializeField] private List<ZombieSpawner> zombieSpawners = new List<ZombieSpawner>();
+    [SerializeField] private float waveDuration = 10f;
 
-//    [Header("Target Door After This Wave")]
-//    [SerializeField] private PuzzleDoor puzzleDoorToUnlock;
-//    [SerializeField] private UnityEvent onWaveEndedAndDoorUnlocked;
+    [Header("Step 2: Doors & Events After Wave Ends")]
+    [SerializeField] private List<PuzzleDoor> puzzleDoorsToUnlock = new List<PuzzleDoor>();
+    [SerializeField] private UnityEvent onWaveFinished;
 
-//    public string SequenceId => sequenceId;
-//    public bool HasStarted => hasStarted;
-//    public bool IsFinished => isFinished;
+    private bool hasStarted;
+    private Coroutine sequenceRoutine;
 
-//    private bool hasStarted;
-//    private bool isFinished;
-//    private bool isSubscribed;
-//    private Coroutine sequenceRoutine;
+    public void BeginSequence()
+    {
+        if (hasStarted) return;
+        hasStarted = true;
 
-//    void OnEnable()
-//    {
-//        if (autoStartWhenPanelCompletes)
-//        {
-//            Subscribe();
-//        }
-//    }
+        if (sequenceRoutine != null)
+        {
+            StopCoroutine(sequenceRoutine);
+        }
 
-//    void OnDisable()
-//    {
-//        Unsubscribe();
-//        if (sequenceRoutine != null)
-//        {
-//            StopCoroutine(sequenceRoutine);
-//            sequenceRoutine = null;
-//        }
-//    }
+        sequenceRoutine = StartCoroutine(SequenceRoutine());
+    }
 
-//    void Update()
-//    {
-//        // Backup poll in case targetOverworldPanel.HasCompleted flipped before subscription
-//        if (autoStartWhenPanelCompletes && !hasStarted && !isFinished &&
-//            targetOverworldPanel != null && targetOverworldPanel.HasCompleted)
-//        {
-//            BeginSequence();
-//        }
-//    }
+    private IEnumerator SequenceRoutine()
+    {
+        foreach (KeycardDoor kd in keycardDoorsToCloseDuringWave)
+        {
+            if (kd == null) continue;
+            kd.ForceCloseForHoldout();
+        }
 
-//    private void Subscribe()
-//    {
-//        if (targetOverworldPanel == null || isSubscribed) return;
-//        targetOverworldPanel.OnPanelCompleted += BeginSequence;
-//        isSubscribed = true;
-//    }
+        foreach (PuzzleDoor pd in puzzleDoorsToLockDuringWave)
+        {
+            if (pd == null) continue;
+            pd.LockAndCloseForHoldout();
+        }
 
-//    private void Unsubscribe()
-//    {
-//        if (targetOverworldPanel == null || !isSubscribed) return;
-//        targetOverworldPanel.OnPanelCompleted -= BeginSequence;
-//        isSubscribed = false;
-//    }
+        foreach (ZombieSpawner spawner in zombieSpawners)
+        {
+            if (spawner == null) continue;
+            spawner.gameObject.SetActive(true);
+            spawner.StartSpawning();
+        }
 
-//    public void BeginSequence()
-//    {
-//        if (hasStarted || isFinished) return;
-//        hasStarted = true;
+        if (waveDuration > 0f)
+        {
+            yield return new WaitForSeconds(waveDuration);
+        }
 
-//        if (sequenceRoutine != null)
-//        {
-//            StopCoroutine(sequenceRoutine);
-//        }
+        foreach (ZombieSpawner spawner in zombieSpawners)
+        {
+            if (spawner == null) continue;
+            spawner.StopSpawning(invokeFinishedEvent: false);
+            spawner.gameObject.SetActive(false);
+        }
 
-//        sequenceRoutine = StartCoroutine(RunWaveThenUnlockDoor());
-//    }
+        foreach (KeycardDoor kd in keycardDoorsToCloseDuringWave)
+        {
+            if (kd == null) continue;
+            kd.ReleaseHoldoutLock(reopenClosedKeycardDoorsWhenWaveEnds);
+        }
 
-//    private IEnumerator RunWaveThenUnlockDoor()
-//    {
-//        foreach (ZombieSpawner spawner in zombieSpawners)
-//        {
-//            if (spawner == null) continue;
-//            spawner.gameObject.SetActive(true);
-//            spawner.StartSpawning();
-//        }
+        foreach (PuzzleDoor pd in puzzleDoorsToUnlock)
+        {
+            if (pd == null) continue;
+            pd.UnlockDoor();
+        }
 
-//        float waitTime = Mathf.Max(0f, waveDuration);
-//        if (waitTime > 0f)
-//        {
-//            yield return new WaitForSeconds(waitTime);
-//        }
-
-//        foreach (ZombieSpawner spawner in zombieSpawners)
-//        {
-//            if (spawner == null) continue;
-//            spawner.StopSpawning(invokeFinishedEvent: false);
-//            spawner.gameObject.SetActive(false);
-//        }
-
-//        if (puzzleDoorToUnlock != null)
-//        {
-//            puzzleDoorToUnlock.UnlockDoor();
-//        }
-
-//        isFinished = true;
-//        onWaveEndedAndDoorUnlocked?.Invoke();
-//        sequenceRoutine = null;
-//    }
-//}
+        onWaveFinished?.Invoke();
+        sequenceRoutine = null;
+    }
+}

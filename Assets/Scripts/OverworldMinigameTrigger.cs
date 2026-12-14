@@ -26,6 +26,7 @@ public class OverworldMinigameTrigger : MonoBehaviour
     public bool HasCompleted { get; private set; }
 
     private bool isSubscribed;
+    private bool isActiveSession;
     private Coroutine completionRoutine;
 
     void Awake()
@@ -78,17 +79,13 @@ public class OverworldMinigameTrigger : MonoBehaviour
     {
         if (HasCompleted) return;
 
-        // Backup check in case IsCompleted turned true while unsubscribed
-        if (cablePuzzle != null && cablePuzzle.IsCompleted && completionRoutine == null)
-        {
-            HandlePuzzleCompleted();
-            return;
-        }
-
         if (minigameCanvas != null && minigameCanvas.activeInHierarchy)
         {
             return;
         }
+
+        // If the canvas was closed/aborted via X without finishing, clear this panel's session
+        isActiveSession = false;
 
         if (playerTransform == null)
         {
@@ -108,6 +105,8 @@ public class OverworldMinigameTrigger : MonoBehaviour
     {
         if (HasCompleted) return;
 
+        isActiveSession = true;
+
         if (cablePuzzle != null)
         {
             SubscribeToPuzzle();
@@ -126,7 +125,9 @@ public class OverworldMinigameTrigger : MonoBehaviour
 
     private void HandlePuzzleCompleted()
     {
-        if (HasCompleted || completionRoutine != null) return;
+        if (!isActiveSession || HasCompleted || completionRoutine != null) return;
+
+        isActiveSession = false;
         completionRoutine = StartCoroutine(RunCompletionTasks());
     }
 
