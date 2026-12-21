@@ -1,99 +1,117 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering.Universal; // ADDED for Light2D
+using UnityEngine.Rendering.Universal;
 
-[RequireComponent(typeof(SlideController))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
     [SerializeField] private float walkSpeed = 7f;
     [SerializeField] private float runSpeed = 10f;
     [SerializeField] private float movementDamping = 0.1f;
-    [SerializeField] private float turnSpeed = 720f;
-    [SerializeField] private Transform bodyTransform;
-    [SerializeField] private float bodyRotationDamping = 0.08f;
     [SerializeField] private float crouchSpeed = 2f;
     [SerializeField] private float moveDuration = 0.5f;
     [SerializeField] private AnimationCurve movementCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-    // ADDED: Aim light settings
+    [Header("Knockback Settings")]
+    [SerializeField] private float knockbackDecay = 12f; // Semakin besar, semakin cepat player pulih dari dorongan
+
+    [Header("Character Parts & Rotation")]
+    [SerializeField] private Transform legsTransform;
+    [SerializeField] private float maxLegsAngleOffset = 45f;
+    [SerializeField] private float legsRotationDamping = 0.08f;
+    [SerializeField] private Transform bodyTransform;
+    [SerializeField] private float bodyRotationDamping = 0.08f;
+    [SerializeField] private Transform headTransform;
+    [SerializeField] private float maxHeadAngle = 55f;
+    [SerializeField] private float headRotationDamping = 0.04f;
+
+    [Header("Character Animators")]
+    [SerializeField] private Animator legsAnimator;
+
     [Header("Aim Light")]
     [SerializeField] private Light2D aimLight;
     [SerializeField] private float normalLightScale = 1f;
     [SerializeField] private float aimLightScale = 1.6f;
     [SerializeField] private float lightLerpSpeed = 8f;
 
-    Rigidbody2D rb;
-
+    private Rigidbody2D rb;
     private PlayerInput playerInput;
     private PlayerStats playerStats;
     private InputAction sprintAction;
     private InputAction crouchAction;
     private InputAction aimAction;
     private CameraController cameraController;
-    private SlideController slideController;
-    private KickController kickController;
 
-    private bool isMoving = false;
-    private bool isSprinting = false;
-    private bool isCrouching = false;
+    private bool isMoving;
+    private bool isSprinting;
+    private bool isCrouching;
     private bool canSprint = true;
+    private bool isAiming;
 
     private Vector2 rawInput;
     private Vector3 smoothMovement;
     private Vector3 smoothInputVelocity;
+    private Vector2 knockbackVelocity;
     private Coroutine speedTransitionCoroutine;
     private float moveSpeed;
     private float targetMoveSpeed;
-    private float currentBodyAimAngle;
-    private float bodyAimAngleVelocity;
-    private float bodyBaseAngle;
-    private bool isAiming;
 
-    // ADDED: current target scale for the aim light
+    private float legsBaseAngle;
+    private float currentLegsAngle;
+    private float legsAngleVelocity;
+
+    private float bodyBaseAngle;
+    private float currentBodyAngle;
+    private float bodyAngleVelocity;
+
+    private float headBaseAngle;
+    private float currentHeadAngle;
+    private float headAngleVelocity;
+
     private float targetLightScale;
+
+    private static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+    private static readonly int IsRunningHash = Animator.StringToHash("IsRunning");
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-
         playerInput = GetComponent<PlayerInput>();
         playerStats = GetComponent<PlayerStats>();
+        PlayerStats.OnPlayerDied += HandlePlayerDied;
         cameraController = FindAnyObjectByType<CameraController>();
-        slideController = GetComponent<SlideController>();
-        kickController = GetComponent<KickController>();
 
-        if (slideController == null)
-        {
-            slideController = gameObject.AddComponent<SlideController>();
-        }
-        slideController.SlideEnded += UpdateMovementState;
-
-        if (bodyTransform == null)
-        {
-            SpriteRenderer bodyRenderer = GetComponentInChildren<SpriteRenderer>();
-            bodyTransform = bodyRenderer != null ? bodyRenderer.transform : null;
-        }
+        if (legsTransform != null)
+            legsBaseAngle = legsTransform.localEulerAngles.z;
 
         if (bodyTransform != null)
-        {
             bodyBaseAngle = bodyTransform.localEulerAngles.z;
+
+        if (headTransform != null)
+            headBaseAngle = headTransform.localEulerAngles.z;
+
+        if (playerInput != null)
+        {
+            sprintAction = playerInput.actions.FindAction("Player/Sprint", false);
+            crouchAction = playerInput.actions.FindAction("Player/Crouch", false);
+            aimAction = playerInput.actions.FindAction("Player/Aim", false);
+
+            if (sprintAction != null)
+            {
+                sprintAction.actionMap.Enable();
+                sprintAction.performed += HandleSprint;
+                sprintAction.canceled += HandleSprint;
+            }
+
+            if (crouchAction != null)
+            {
+                crouchAction.actionMap.Enable();
+                crouchAction.performed += HandleCrouch;
+                crouchAction.canceled += HandleCrouch;
+            }
         }
 
-        sprintAction = playerInput.actions.FindAction("Player/Sprint", true);
-        crouchAction = playerInput.actions.FindAction("Player/Crouch", true);
-        aimAction = playerInput.actions.FindAction("Player/Aim", true);
-
-        sprintAction.actionMap.Enable();
-        crouchAction.actionMap.Enable();
-
-        sprintAction.performed += HandleSprint;
-        sprintAction.canceled += HandleSprint;
-        crouchAction.performed += HandleCrouch;
-        crouchAction.canceled += HandleCrouch;
-
-        // ADDED: initialize aim light target scale
         if (aimLight != null)
         {
             targetLightScale = normalLightScale;
@@ -103,6 +121,9 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Taruh di baris paling atas Update()
+        if (playerStats != null && playerStats.IsDead) return;
+
         bool aimPressed = aimAction != null && aimAction.IsPressed();
         if (aimPressed != isAiming)
         {
@@ -112,7 +133,6 @@ public class PlayerController : MonoBehaviour
                 isSprinting = false;
             }
 
-            // ADDED: toggle aim light target on aim state change
             if (aimLight != null)
             {
                 targetLightScale = isAiming ? aimLightScale : normalLightScale;
@@ -128,41 +148,8 @@ public class PlayerController : MonoBehaviour
         Vector2 pointerDirection = mousePos - transform.position;
         cameraController?.UpdateAimFraming(transform, mousePos, isAiming);
 
-        if (!isAiming)
-        {
-            // Player rotation follows movement unless the pointer would exceed the body's aim range.
-            Vector2 movementDirection = new Vector2(smoothMovement.x, smoothMovement.y);
-            float targetRootAngle = transform.eulerAngles.z;
-            if (movementDirection.sqrMagnitude > 0.001f)
-            {
-                targetRootAngle = Mathf.Atan2(movementDirection.y, movementDirection.x) * Mathf.Rad2Deg - 90f;
-            }
+        HandleCharacterRotations(mousePos, pointerDirection);
 
-            if (bodyTransform != null && pointerDirection.sqrMagnitude > 0.001f)
-            {
-                float pointerWorldAngle = Mathf.Atan2(pointerDirection.y, pointerDirection.x) * Mathf.Rad2Deg - 90f;
-                float pointerOffset = Mathf.DeltaAngle(targetRootAngle + bodyBaseAngle, pointerWorldAngle);
-                targetRootAngle += pointerOffset - Mathf.Clamp(pointerOffset, -45f, 45f);
-            }
-
-            Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetRootAngle);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, turnSpeed * Time.deltaTime);
-        }
-
-        if (bodyTransform != null && pointerDirection.sqrMagnitude > 0.001f)
-        {
-            Vector2 localPointerDirection = transform.InverseTransformDirection(pointerDirection);
-            float pointerAngle = Mathf.Atan2(-localPointerDirection.x, localPointerDirection.y) * Mathf.Rad2Deg;
-            float targetBodyAimAngle = Mathf.Clamp(Mathf.DeltaAngle(bodyBaseAngle, pointerAngle), -45f, 45f);
-            currentBodyAimAngle = Mathf.SmoothDampAngle(
-                currentBodyAimAngle,
-                targetBodyAimAngle,
-                ref bodyAimAngleVelocity,
-                bodyRotationDamping);
-            bodyTransform.localRotation = Quaternion.Euler(0f, 0f, bodyBaseAngle + currentBodyAimAngle);
-        }
-
-        // ADDED: smoothly enlarge/shrink the freeform aim light
         if (aimLight != null)
         {
             Vector3 currentScale = aimLight.transform.localScale;
@@ -170,7 +157,6 @@ public class PlayerController : MonoBehaviour
             aimLight.transform.localScale = new Vector3(nextScale, nextScale, currentScale.z);
         }
 
-        //Player Movement
         Vector3 targetInput = new Vector3(rawInput.x, rawInput.y, 0f).normalized;
         smoothMovement = Vector3.SmoothDamp(smoothMovement, targetInput, ref smoothInputVelocity, movementDamping);
 
@@ -183,15 +169,116 @@ public class PlayerController : MonoBehaviour
         }
 
         playerStats?.SetStaminaConsumptionActive(isSprinting && isMoving);
+        UpdateAnimations();
+    }
+
+    public void ApplyKnockback(Vector2 attackerPosition, float force)
+    {
+        if (force <= 0f) return;
+
+        Vector2 pushDirection = (Vector2)transform.position - attackerPosition;
+        if (pushDirection.sqrMagnitude < 0.0001f)
+        {
+            pushDirection = -transform.up;
+        }
+        else
+        {
+            pushDirection.Normalize();
+        }
+
+        knockbackVelocity = pushDirection * force;
+    }
+
+    private void HandleCharacterRotations(Vector3 mousePos, Vector2 pointerDirection)
+    {
+        // 1. Badan menghadap arah kursor/tembakan secara mulus
+        if (bodyTransform != null && pointerDirection.sqrMagnitude > 0.001f)
+        {
+            float targetBodyAngle = Mathf.Atan2(pointerDirection.y, pointerDirection.x) * Mathf.Rad2Deg - 90f;
+            currentBodyAngle = Mathf.SmoothDampAngle(
+                currentBodyAngle,
+                targetBodyAngle,
+                ref bodyAngleVelocity,
+                bodyRotationDamping);
+            bodyTransform.localRotation = Quaternion.Euler(0f, 0f, bodyBaseAngle + currentBodyAngle);
+        }
+
+        // 2. Kaki mengikuti arah gerak / badan dengan batas sudut pinggang
+        if (legsTransform != null)
+        {
+            Vector2 moveDir = new Vector2(smoothMovement.x, smoothMovement.y);
+            float targetLegsAngle;
+
+            if (moveDir.sqrMagnitude > 0.001f)
+            {
+                float moveAngle = Mathf.Atan2(moveDir.y, moveDir.x) * Mathf.Rad2Deg - 90f;
+                float angleDiff = Mathf.DeltaAngle(currentBodyAngle, moveAngle);
+
+                if (Mathf.Abs(angleDiff) > 95f)
+                {
+                    moveAngle += 180f;
+                    angleDiff = Mathf.DeltaAngle(currentBodyAngle, moveAngle);
+                }
+
+                float clampedMoveOffset = Mathf.Clamp(angleDiff, -maxLegsAngleOffset, maxLegsAngleOffset);
+                targetLegsAngle = currentBodyAngle + clampedMoveOffset;
+            }
+            else
+            {
+                float idleDiff = Mathf.DeltaAngle(currentBodyAngle, currentLegsAngle);
+                float clampedIdleOffset = Mathf.Clamp(idleDiff, -maxLegsAngleOffset, maxLegsAngleOffset);
+                targetLegsAngle = currentBodyAngle + clampedIdleOffset;
+            }
+
+            currentLegsAngle = Mathf.SmoothDampAngle(
+                currentLegsAngle,
+                targetLegsAngle,
+                ref legsAngleVelocity,
+                legsRotationDamping);
+
+            float finalDiff = Mathf.DeltaAngle(currentBodyAngle, currentLegsAngle);
+            if (Mathf.Abs(finalDiff) > maxLegsAngleOffset)
+            {
+                currentLegsAngle = currentBodyAngle + Mathf.Clamp(finalDiff, -maxLegsAngleOffset, maxLegsAngleOffset);
+            }
+
+            legsTransform.localRotation = Quaternion.Euler(0f, 0f, legsBaseAngle + currentLegsAngle);
+        }
+
+        // 3. Kepala mengikuti arah tembak relatif terhadap badan, dibatasi (-maxHeadAngle s/d +maxHeadAngle)
+        if (headTransform != null && bodyTransform != null)
+        {
+            Vector2 headToMouse = mousePos - headTransform.position;
+            if (headToMouse.sqrMagnitude > 0.001f)
+            {
+                Vector2 localHeadDir = bodyTransform.InverseTransformDirection(headToMouse);
+                float rawHeadAngle = Mathf.Atan2(-localHeadDir.x, localHeadDir.y) * Mathf.Rad2Deg;
+                float clampedHeadAngle = Mathf.Clamp(rawHeadAngle, -maxHeadAngle, maxHeadAngle);
+
+                currentHeadAngle = Mathf.SmoothDamp(
+                    currentHeadAngle,
+                    clampedHeadAngle,
+                    ref headAngleVelocity,
+                    headRotationDamping);
+
+                headTransform.localRotation = Quaternion.Euler(0f, 0f, headBaseAngle + currentHeadAngle);
+            }
+        }
+    }
+
+    private void UpdateAnimations()
+    {
+        if (legsAnimator != null)
+        {
+            bool shouldAnimateLegs = isMoving && !isCrouching && !isAiming;
+
+            legsAnimator.SetBool(IsMovingHash, shouldAnimateLegs);
+            legsAnimator.SetBool(IsRunningHash, isSprinting && shouldAnimateLegs);
+        }
     }
 
     private void UpdateMovementState()
     {
-        if (slideController.IsSliding)
-        {
-            return;
-        }
-
         float targetSpeed = isAiming ? crouchSpeed : walkSpeed;
 
         if (!isAiming && isMoving)
@@ -246,20 +333,28 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (slideController.IsSliding)
+        if (playerStats != null && playerStats.IsDead)
         {
+            rb.linearVelocity = Vector2.zero;
             return;
         }
 
-        rb.MovePosition(rb.position + new Vector2(smoothMovement.x, smoothMovement.y) * moveSpeed * Time.fixedDeltaTime);
+        Vector2 moveVelocity = new Vector2(smoothMovement.x, smoothMovement.y) * moveSpeed;
+        rb.MovePosition(rb.position + (moveVelocity + knockbackVelocity) * Time.fixedDeltaTime);
+
+        if (knockbackVelocity.sqrMagnitude > 0.001f)
+        {
+            knockbackVelocity = Vector2.Lerp(knockbackVelocity, Vector2.zero, knockbackDecay * Time.fixedDeltaTime);
+        }
+        else
+        {
+            knockbackVelocity = Vector2.zero;
+        }
     }
 
     private void OnDestroy()
     {
-        if (slideController != null)
-        {
-            slideController.SlideEnded -= UpdateMovementState;
-        }
+        PlayerStats.OnPlayerDied -= HandlePlayerDied;
 
         if (sprintAction != null)
         {
@@ -276,13 +371,11 @@ public class PlayerController : MonoBehaviour
 
     public void OnMove(InputValue value)
     {
+        if (playerStats != null && playerStats.IsDead) return;
+
         rawInput = value.Get<Vector2>();
         isMoving = rawInput.sqrMagnitude > 0f;
-
-        if (!slideController.IsSliding)
-        {
-            UpdateMovementState();
-        }
+        UpdateMovementState();
     }
 
     public void OnSprint(InputValue value)
@@ -297,7 +390,9 @@ public class PlayerController : MonoBehaviour
 
     private void SetSprinting(bool isPressed)
     {
-        isSprinting = isPressed && canSprint && !isCrouching && !isAiming;
+        if (playerStats != null && playerStats.IsDead) return;
+
+        isSprinting = isPressed && isMoving && canSprint && !isCrouching && !isAiming;
         UpdateMovementState();
     }
 
@@ -313,31 +408,9 @@ public class PlayerController : MonoBehaviour
 
     private void SetCrouching(bool isPressed)
     {
-        bool shouldStartSlide = isPressed
-            && !isCrouching
-            && isSprinting
-            && isMoving;
+        if (playerStats != null && playerStats.IsDead) return;
 
         isCrouching = isPressed;
-
-        if (shouldStartSlide && playerStats != null
-            && slideController.TryStartSlide(rawInput, playerStats.CurrentStamina))
-        {
-            isSprinting = false;
-            if (speedTransitionCoroutine != null)
-            {
-                StopCoroutine(speedTransitionCoroutine);
-                speedTransitionCoroutine = null;
-            }
-            cameraController?.SetMovementState(true, false);
-            return;
-        }
-
-        if (!isCrouching && slideController.IsSliding)
-        {
-            slideController.StopSlide();
-            return;
-        }
 
         if (isCrouching)
         {
@@ -347,21 +420,71 @@ public class PlayerController : MonoBehaviour
         UpdateMovementState();
     }
 
-    public void OnInteract(InputValue value)
+    public void OnFire(InputValue value) { }
+    public void OnAim(InputValue value) { }
+
+    private void HandlePlayerDied()
     {
-        if (value.isPressed && kickController != null)
+        if (playerStats != null && !playerStats.IsDead) return;
+
+        rawInput = Vector2.zero;
+        smoothMovement = Vector3.zero;
+        smoothInputVelocity = Vector3.zero;
+        knockbackVelocity = Vector2.zero;
+        moveSpeed = 0f;
+        targetMoveSpeed = 0f;
+
+        isMoving = false;
+        isSprinting = false;
+        isCrouching = false;
+        isAiming = false;
+
+        if (speedTransitionCoroutine != null)
         {
-            kickController.ExecuteKick();
+            StopCoroutine(speedTransitionCoroutine);
+            speedTransitionCoroutine = null;
         }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        playerStats?.SetStaminaConsumptionActive(false);
+        UpdateAnimations();
     }
 
-    public void OnFire(InputValue value)
+    private bool isMinigameLocked;
+
+    public void SetMinigameLocked(bool locked)
     {
+        isMinigameLocked = locked;
+        if (!locked) return;
 
-    }
+        rawInput = Vector2.zero;
+        smoothMovement = Vector3.zero;
+        smoothInputVelocity = Vector3.zero;
+        knockbackVelocity = Vector2.zero;
+        moveSpeed = 0f;
+        targetMoveSpeed = 0f;
 
-    public void OnAim(InputValue value)
-    {
+        isMoving = false;
+        isSprinting = false;
+        isCrouching = false;
+        isAiming = false;
 
+        if (speedTransitionCoroutine != null)
+        {
+            StopCoroutine(speedTransitionCoroutine);
+            speedTransitionCoroutine = null;
+        }
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        playerStats?.SetStaminaConsumptionActive(false);
+        UpdateAnimations();
     }
 }

@@ -1,7 +1,7 @@
 ﻿<Solution>
   <Project Path="AstarPathfindingProject.csproj" />
-  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="PackageToolsEditor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="com.ben-w.erp.csproj" />
   <Project Path="AstarPathfindingProjectEditor.csproj" />
   <Project Path="Unity.2D.Welcome.csproj" />

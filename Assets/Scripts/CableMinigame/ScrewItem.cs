@@ -25,8 +25,11 @@ public class ScrewItem : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
     void Awake()
     {
         rectTransform = GetComponent<RectTransform>();
-        initialAnchoredPos = rectTransform.anchoredPosition;
-        initialRotation = rectTransform.localRotation;
+        if (rectTransform != null)
+        {
+            initialAnchoredPos = rectTransform.anchoredPosition;
+            initialRotation = rectTransform.localRotation;
+        }
     }
 
     public void ResetScrew()
@@ -36,13 +39,17 @@ public class ScrewItem : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, 
         isRemoved = false;
         isFalling = false;
         gameObject.SetActive(true);
-        rectTransform.anchoredPosition = initialAnchoredPos;
-        rectTransform.localRotation = initialRotation;
+
+        if (rectTransform != null)
+        {
+            rectTransform.anchoredPosition = initialAnchoredPos;
+            rectTransform.localRotation = initialRotation;
+        }
     }
 
     void Update()
     {
-        if (isRemoved) return;
+        if (isRemoved || rectTransform == null) return;
 
         if (isFalling)
         {

@@ -13,7 +13,9 @@ public class KeycardDoor : MonoBehaviour
     public float interactRange = 2f;
     public KeyCode interactKey = KeyCode.E;
 
-    [Header("Door State")]
+    [Header("Door Visuals & State")]
+    public Sprite closedSprite;
+    public Sprite openSprite;
     public bool isOpen = false;
 
     [Tooltip("Optional extra step when you have all required items")]
@@ -23,22 +25,26 @@ public class KeycardDoor : MonoBehaviour
     public UnityEvent onLockedAction;
 
     private BoxCollider2D col;
+    private SpriteRenderer sr;
     private PlayerHolder playerHolder;
+    private bool isLockedDownByHoldout;
+    private bool wasOpenBeforeHoldout;
 
     void Awake()
     {
         col = GetComponent<BoxCollider2D>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     void Start()
     {
         playerHolder = FindAnyObjectByType<PlayerHolder>();
-        ApplyColliderState();
+        ApplyVisual();
     }
 
     void Update()
     {
-        if (playerHolder == null) return;
+        if (playerHolder == null || isLockedDownByHoldout) return;
 
         float dist = Vector2.Distance(transform.position, playerHolder.transform.position);
         if (dist <= interactRange && PressedInteractKey())
@@ -47,7 +53,7 @@ public class KeycardDoor : MonoBehaviour
             {
                 // IF player has every required item -> open door & run next step
                 isOpen = true;
-                ApplyColliderState();
+                ApplyVisual();
                 onUnlockedAction?.Invoke();
             }
             else
@@ -55,6 +61,24 @@ public class KeycardDoor : MonoBehaviour
                 // ELSE -> do not open
                 onLockedAction?.Invoke();
             }
+        }
+    }
+
+    public void ForceCloseForHoldout()
+    {
+        wasOpenBeforeHoldout = isOpen;
+        isLockedDownByHoldout = true;
+        isOpen = false;
+        ApplyVisual();
+    }
+
+    public void ReleaseHoldoutLock(bool reopenIfWasOpen = true)
+    {
+        isLockedDownByHoldout = false;
+        if (reopenIfWasOpen && wasOpenBeforeHoldout)
+        {
+            isOpen = true;
+            ApplyVisual();
         }
     }
 
@@ -68,8 +92,12 @@ public class KeycardDoor : MonoBehaviour
         return Input.GetKeyDown(interactKey);
     }
 
-    void ApplyColliderState()
+    void ApplyVisual()
     {
         col.isTrigger = isOpen;
+        if (sr == null) return;
+
+        if (isOpen && openSprite != null) sr.sprite = openSprite;
+        else if (!isOpen && closedSprite != null) sr.sprite = closedSprite;
     }
 }

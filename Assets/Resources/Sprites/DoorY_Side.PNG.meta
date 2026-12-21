@@ -121,17 +121,12 @@ TextureImporter:
       name: DoorY_Side_0
       rect:
         serializedVersion: 2
-<<<<<<< Updated upstream:Assets/Resources/Sprites/DoorY_Side.PNG.meta
-        x: 203
-        y: 1506
-=======
-        x: 204
-        y: 1505
->>>>>>> Stashed changes:Assets/Asset/BSC_Enviroment_1/temp/DoorY_Side.PNG.meta
-        width: 91
-        height: 379
+        x: 0
+        y: 0
+        width: 0
+        height: 0
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -144,36 +139,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-<<<<<<< Updated upstream:Assets/Resources/Sprites/DoorY_Side.PNG.meta
-=======
-    - serializedVersion: 2
-      name: DoorY_Side_1
-      rect:
-        serializedVersion: 2
-        x: 204
-        y: 1505
-        width: 91
-        height: 49
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d4a852b89d2f160e0800000000000000
-      internalID: -2278272920316442035
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
->>>>>>> Stashed changes:Assets/Asset/BSC_Enviroment_1/temp/DoorY_Side.PNG.meta
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -184,7 +154,6 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       DoorY_Side_0: -5518105482725609354
-      DoorY_Side_1: -2278272920316442035
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
