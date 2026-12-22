@@ -8103,6 +8103,66 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 364990504}
   m_CullTransparentMesh: 1
+--- !u!1 &378076230 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 820100357101022753, guid: 76713417b3095e741836411fea5423e7, type: 3}
+  m_PrefabInstance: {fileID: 6774492429837224717}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &378076231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378076230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d832028e075595d4082baf13aef4ccaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OverworldMinigameTrigger
+  interactRange: 2.2
+  playerTransform: {fileID: 0}
+  playerTag: Player
+  gizmoColor: {r: 0, g: 1, b: 1, a: 1}
+  minigameCanvas: {fileID: 699135614}
+  cablePuzzle: {fileID: 0}
+  bombMinigame: {fileID: 699135619}
+  objectsToEnableOnComplete: []
+  objectsToDisableOnComplete: []
+  waveSequenceToStart: {fileID: 0}
+  extraDelayBeforeTasks: 0
+  disableTriggerAfterComplete: 1
+  onPuzzleCompletedTasks:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &378076232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378076230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6baec13e912cf2240bd5f2edc28e39af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombDoorAssembly
+  requiredPartId: bomb_part
+  requiredParts: 2
+  interactRange: 2
+  playerTransform: {fileID: 914930486757853661}
+  playerTag: Player
+  gizmoColor: {r: 1, g: 0, b: 0, a: 1}
+  doorAndBombVisualsRoot: {fileID: 1830623174}
+  extraFirstPartEnable: []
+  minigameTrigger: {fileID: 378076231}
+  disableAssemblyAfterUnlock: 1
+  onPartAttached:
+    m_PersistentCalls:
+      m_Calls: []
+  onPartsCompleted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &389420107
 GameObject:
   m_ObjectHideFlags: 0
@@ -17161,103 +17221,6 @@ MonoBehaviour:
     - rid: 6776843469887373893
       type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 
---- !u!1001 &712814810
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 495626311585244008, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_Name
-      value: MinigameCablePanel (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: cablePuzzle
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: bombMinigame
-      value: 
-      objectReference: {fileID: 699135619}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: minigameCanvas
-      value: 
-      objectReference: {fileID: 699135614}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: playerTransform
-      value: 
-      objectReference: {fileID: 914930486757853661}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: extraDelayBeforeTasks
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: objectsToDisableOnComplete.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2879400409472388268, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: onPuzzleCompletedTasks.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 7.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 81.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6685535479674015366, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7444774788092404696, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
-      propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 846400547044358165, guid: 8754edf2dc5b1b54fb334f5f052592ba, type: 3}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e41c2625abd169842a7d67c0bb3d9b50, type: 3}
 --- !u!1 &720700596
 GameObject:
   m_ObjectHideFlags: 0
@@ -25604,11 +25567,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee22ff02cd4b92243ba046cac2311a82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TakeableItem
-  pickupRange: 1.8
-  interactKey: 101
-  destroyAfterPickup: 1
-  itemData: {fileID: 0}
-  playerHolder: {fileID: 0}
 --- !u!114 &1006513148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46701,6 +46659,11 @@ MonoBehaviour:
     - rid: 6776843469887374142
       type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 
+--- !u!1 &1830623174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 708327906202134198, guid: 76713417b3095e741836411fea5423e7, type: 3}
+  m_PrefabInstance: {fileID: 6774492429837224717}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1836237405
 GameObject:
   m_ObjectHideFlags: 0
@@ -49726,7 +49689,7 @@ Transform:
   m_GameObject: {fileID: 1992055173}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5.2, y: 85, z: -10}
+  m_LocalPosition: {x: 16.84, y: 126.81, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -53258,11 +53221,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 552678460593205549, guid: 1291b4699b1737a40ac8395784e7338d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 5.2
+      value: 16.84
       objectReference: {fileID: 0}
     - target: {fileID: 552678460593205549, guid: 1291b4699b1737a40ac8395784e7338d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 85
+      value: 126.81
       objectReference: {fileID: 0}
     - target: {fileID: 552678460593205549, guid: 1291b4699b1737a40ac8395784e7338d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -53522,6 +53485,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 708327906202134198, guid: 76713417b3095e741836411fea5423e7, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 820100357101022753, guid: 76713417b3095e741836411fea5423e7, type: 3}
       propertyPath: m_Name
       value: BombDoor
@@ -53569,7 +53536,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 820100357101022753, guid: 76713417b3095e741836411fea5423e7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 378076232}
+    - targetCorrespondingSourceObject: {fileID: 820100357101022753, guid: 76713417b3095e741836411fea5423e7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 378076231}
   m_SourcePrefab: {fileID: 100100000, guid: 76713417b3095e741836411fea5423e7, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -53586,17 +53559,11 @@ SceneRoots:
   - {fileID: 1769809442}
   - {fileID: 110569915}
   - {fileID: 3781181079205529353}
-  - {fileID: 712814810}
   - {fileID: 1693852730}
   - {fileID: 1491082911}
   - {fileID: 1006513151}
   - {fileID: 437374273}
   - {fileID: 256474535}
-<<<<<<< HEAD
-  - {fileID: 517685893}
-=======
-  - {fileID: 1305943824990536618}
->>>>>>> 462760425b35815d1158d68b45a6620afe09624f
   - {fileID: 1311214596238390729}
   - {fileID: 1364910409}
   - {fileID: 608324451}
