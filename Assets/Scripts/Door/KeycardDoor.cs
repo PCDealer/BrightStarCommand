@@ -1,3 +1,4 @@
+using NUnit.Framework.Interfaces;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
@@ -14,8 +15,13 @@ public class KeycardDoor : MonoBehaviour
     public KeyCode interactKey = KeyCode.E;
 
     [Header("Door Visuals & State")]
-    public Sprite closedSprite;
-    public Sprite openSprite;
+    [Tooltip("Child GameObject containing the open door visual.")]
+    public GameObject doorOpenObject;
+    [Tooltip("Child GameObject containing the closed door visual.")]
+    public GameObject doorCloseObject;
+    [Tooltip("Optional override if the collider is on a specific child. Defaults to this object's BoxCollider2D.")]
+    public BoxCollider2D doorCollider;
+    [Tooltip("Check this if the door should start open at the beginning of the scene.")]
     public bool isOpen = false;
 
     [Tooltip("Optional extra step when you have all required items")]
@@ -25,15 +31,14 @@ public class KeycardDoor : MonoBehaviour
     public UnityEvent onLockedAction;
 
     private BoxCollider2D col;
-    private SpriteRenderer sr;
     private PlayerHolder playerHolder;
     private bool isLockedDownByHoldout;
     private bool wasOpenBeforeHoldout;
 
     void Awake()
     {
-        col = GetComponent<BoxCollider2D>();
-        sr = GetComponent<SpriteRenderer>();
+        col = doorCollider != null ? doorCollider : GetComponent<BoxCollider2D>();
+        AutoFindDoorVisuals();
     }
 
     void Start()
@@ -44,7 +49,7 @@ public class KeycardDoor : MonoBehaviour
 
     void Update()
     {
-        if (playerHolder == null || isLockedDownByHoldout) return;
+        if (playerHolder == null || isLockedDownByHoldout || isOpen) return;
 
         float dist = Vector2.Distance(transform.position, playerHolder.transform.position);
         if (dist <= interactRange && PressedInteractKey())
@@ -92,12 +97,29 @@ public class KeycardDoor : MonoBehaviour
         return Input.GetKeyDown(interactKey);
     }
 
+    private void AutoFindDoorVisuals()
+    {
+        if (doorOpenObject == null)
+        {
+            Transform foundOpen = transform.Find("DoorOpen");
+            if (foundOpen != null) doorOpenObject = foundOpen.gameObject;
+        }
+
+        if (doorCloseObject == null)
+        {
+            Transform foundClose = transform.Find("DoorClose");
+            if (foundClose != null) doorCloseObject = foundClose.gameObject;
+        }
+    }
+
     void ApplyVisual()
     {
-        col.isTrigger = isOpen;
-        if (sr == null) return;
+        if (col != null)
+        {
+            col.isTrigger = isOpen;
+        }
 
-        if (isOpen && openSprite != null) sr.sprite = openSprite;
-        else if (!isOpen && closedSprite != null) sr.sprite = closedSprite;
+        if (doorOpenObject != null) doorOpenObject.SetActive(isOpen);
+        if (doorCloseObject != null) doorCloseObject.SetActive(!isOpen);
     }
 }

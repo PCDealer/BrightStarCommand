@@ -14,8 +14,12 @@ public class PuzzleDoor : MonoBehaviour
     [SerializeField] private KeyCode interactKey = KeyCode.E;
 
     [Header("Door Visuals & State")]
-    [SerializeField] private Sprite closedSprite;
-    [SerializeField] private Sprite openSprite;
+    [Tooltip("Child GameObject containing the open door visual.")]
+    [SerializeField] private GameObject doorOpenObject;
+    [Tooltip("Child GameObject containing the closed door visual.")]
+    [SerializeField] private GameObject doorCloseObject;
+    [Tooltip("Optional override if the collider is on a specific child. Defaults to this object's BoxCollider2D.")]
+    [SerializeField] private BoxCollider2D doorCollider;
     [SerializeField] private bool isOpen = false;
 
     [Header("Optional Events")]
@@ -25,7 +29,6 @@ public class PuzzleDoor : MonoBehaviour
     [SerializeField] private UnityEvent onAttemptWhileLocked;
 
     private BoxCollider2D col;
-    private SpriteRenderer sr;
     private Transform playerTransform;
 
     public bool IsUnlocked => isUnlocked;
@@ -33,8 +36,8 @@ public class PuzzleDoor : MonoBehaviour
 
     void Awake()
     {
-        col = GetComponent<BoxCollider2D>();
-        sr = GetComponent<SpriteRenderer>();
+        col = doorCollider != null ? doorCollider : GetComponent<BoxCollider2D>();
+        AutoFindDoorVisuals();
     }
 
     void Start()
@@ -50,7 +53,11 @@ public class PuzzleDoor : MonoBehaviour
             if (playerObj != null) playerTransform = playerObj.transform;
         }
 
-        if (isOpen && !isUnlocked)
+        if (isUnlocked && !requireInteractWhenUnlocked)
+        {
+            isOpen = true;
+        }
+        else if (isOpen && !isUnlocked)
         {
             isOpen = false;
         }
@@ -133,6 +140,21 @@ public class PuzzleDoor : MonoBehaviour
         return Input.GetKeyDown(interactKey);
     }
 
+    private void AutoFindDoorVisuals()
+    {
+        if (doorOpenObject == null)
+        {
+            Transform foundOpen = transform.Find("DoorOpen");
+            if (foundOpen != null) doorOpenObject = foundOpen.gameObject;
+        }
+
+        if (doorCloseObject == null)
+        {
+            Transform foundClose = transform.Find("DoorClose");
+            if (foundClose != null) doorCloseObject = foundClose.gameObject;
+        }
+    }
+
     private void ApplyVisual()
     {
         if (col != null)
@@ -140,11 +162,7 @@ public class PuzzleDoor : MonoBehaviour
             col.isTrigger = isOpen;
         }
 
-        if (sr == null) return;
-
-        if (isOpen && openSprite != null)
-            sr.sprite = openSprite;
-        else if (!isOpen && closedSprite != null)
-            sr.sprite = closedSprite;
+        if (doorOpenObject != null) doorOpenObject.SetActive(isOpen);
+        if (doorCloseObject != null) doorCloseObject.SetActive(!isOpen);
     }
 }

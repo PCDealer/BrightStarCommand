@@ -15,23 +15,47 @@ public class OverworldMinigameTrigger : MonoBehaviour
     [Header("This Object's Minigame")]
     [SerializeField] private GameObject minigameCanvas; // Starts unchecked in scene
     [SerializeField] private CablePuzzleStandalone cablePuzzle;
+    [SerializeField] private BombMinigameStandalone bombMinigame;
 
     [Header("Completion Tasks (Runs After Puzzle Completes)")]
     [SerializeField] private List<GameObject> objectsToEnableOnComplete = new List<GameObject>();
     [SerializeField] private List<GameObject> objectsToDisableOnComplete = new List<GameObject>();
+    [SerializeField] private MinigameWaveAndDoorSequence waveSequenceToStart;
     [SerializeField] private float extraDelayBeforeTasks = 0f;
     [SerializeField] private bool disableTriggerAfterComplete = true;
     [SerializeField] private UnityEvent onPuzzleCompletedTasks;
 
     public bool HasCompleted { get; private set; }
 
-    private bool isSubscribed;
+    private bool isSubscribedToCable;
+    private bool isSubscribedToBomb;
     private bool isActiveSession;
     private Coroutine completionRoutine;
 
     void Awake()
     {
-        if (playerTransform == null)
+        TryResolveReferences();
+    }
+
+    void OnEnable()
+    {
+        TryResolveReferences();
+        SubscribeToPuzzles();
+    }
+
+    void OnDisable()
+    {
+        UnsubscribeFromPuzzles();
+        if (completionRoutine != null)
+        {
+            StopCoroutine(completionRoutine);
+            completionRoutine = null;
+        }
+    }
+
+    private void TryResolveReferences()
+    {
+        if (playerTransform == null && !string.IsNullOrEmpty(playerTag))
         {
             GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
             if (playerObj != null)
@@ -40,39 +64,48 @@ public class OverworldMinigameTrigger : MonoBehaviour
             }
         }
 
-        if (cablePuzzle == null && minigameCanvas != null)
+        if (minigameCanvas != null)
         {
-            cablePuzzle = minigameCanvas.GetComponentInChildren<CablePuzzleStandalone>(true);
+            if (cablePuzzle == null)
+            {
+                cablePuzzle = minigameCanvas.GetComponentInChildren<CablePuzzleStandalone>(true);
+            }
+
+            if (bombMinigame == null)
+            {
+                bombMinigame = minigameCanvas.GetComponentInChildren<BombMinigameStandalone>(true);
+            }
         }
     }
 
-    void OnEnable()
+    private void SubscribeToPuzzles()
     {
-        SubscribeToPuzzle();
-    }
-
-    void OnDisable()
-    {
-        UnsubscribeFromPuzzle();
-        if (completionRoutine != null)
+        if (cablePuzzle != null && !isSubscribedToCable)
         {
-            StopCoroutine(completionRoutine);
-            completionRoutine = null;
+            cablePuzzle.OnCompleted += HandlePuzzleCompleted;
+            isSubscribedToCable = true;
+        }
+
+        if (bombMinigame != null && !isSubscribedToBomb)
+        {
+            bombMinigame.OnCompleted += HandlePuzzleCompleted;
+            isSubscribedToBomb = true;
         }
     }
 
-    private void SubscribeToPuzzle()
+    private void UnsubscribeFromPuzzles()
     {
-        if (cablePuzzle == null || isSubscribed) return;
-        cablePuzzle.OnCompleted += HandlePuzzleCompleted;
-        isSubscribed = true;
-    }
+        if (cablePuzzle != null && isSubscribedToCable)
+        {
+            cablePuzzle.OnCompleted -= HandlePuzzleCompleted;
+            isSubscribedToCable = false;
+        }
 
-    private void UnsubscribeFromPuzzle()
-    {
-        if (cablePuzzle == null || !isSubscribed) return;
-        cablePuzzle.OnCompleted -= HandlePuzzleCompleted;
-        isSubscribed = false;
+        if (bombMinigame != null && isSubscribedToBomb)
+        {
+            bombMinigame.OnCompleted -= HandlePuzzleCompleted;
+            isSubscribedToBomb = false;
+        }
     }
 
     void Update()
@@ -84,13 +117,11 @@ public class OverworldMinigameTrigger : MonoBehaviour
             return;
         }
 
-        // If the canvas was closed/aborted via X without finishing, clear this panel's session
         isActiveSession = false;
 
         if (playerTransform == null)
         {
-            GameObject playerObj = GameObject.FindGameObjectWithTag(playerTag);
-            if (playerObj != null) playerTransform = playerObj.transform;
+            TryResolveReferences();
             if (playerTransform == null) return;
         }
 
@@ -105,12 +136,9 @@ public class OverworldMinigameTrigger : MonoBehaviour
     {
         if (HasCompleted) return;
 
+        TryResolveReferences();
         isActiveSession = true;
-
-        if (cablePuzzle != null)
-        {
-            SubscribeToPuzzle();
-        }
+        SubscribeToPuzzles();
 
         if (minigameCanvas != null)
         {
@@ -125,7 +153,7 @@ public class OverworldMinigameTrigger : MonoBehaviour
 
     private void HandlePuzzleCompleted()
     {
-        if (!isActiveSession || HasCompleted || completionRoutine != null) return;
+        if (!isActiveSession || HasCompleted || completionRoutine != null || !isActiveAndEnabled) return;
 
         isActiveSession = false;
         completionRoutine = StartCoroutine(RunCompletionTasks());
@@ -149,6 +177,11 @@ public class OverworldMinigameTrigger : MonoBehaviour
         foreach (GameObject go in objectsToDisableOnComplete)
         {
             if (go != null) go.SetActive(false);
+        }
+
+        if (waveSequenceToStart != null)
+        {
+            waveSequenceToStart.BeginSequence();
         }
 
         onPuzzleCompletedTasks?.Invoke();
